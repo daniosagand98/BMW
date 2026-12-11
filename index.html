@@ -191,6 +191,12 @@ td.nm2{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .nmg{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}.nmg summary{cursor:pointer;padding:14px;font:700 20px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:10px;min-height:52px;align-items:center}.nmg summary small{font:500 14px Barlow,sans-serif;color:var(--mut)}.nmg table{margin:0 0 8px}
 .mbtns{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}.mb{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--c);background:var(--card);color:var(--ink);font-weight:600;flex:1 1 140px}.mb[aria-pressed=true]{background:var(--c);color:#fff}
 .plinks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.plinks a{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;text-decoration:none;font-weight:600}.ctag,.lcnt{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}.lcnt{color:var(--ink)}
+.bit{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;margin-bottom:8px;display:grid;gap:8px}.bit.st3{opacity:.7}
+.btop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.btop b{font-size:16px}.bqty{color:var(--mut);font-size:14px;white-space:nowrap}
+.bno{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bno code{font:600 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;user-select:all;word-break:break-all}
+.bcp{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.bact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bst{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--c);background:none;font-weight:700;color:var(--ink)}.bst small{font-weight:500;color:var(--mut);margin-left:6px}
+.bref{font-size:13px;color:var(--mut)}.bref button{text-align:left;border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .minfo{padding:0 14px 10px;font-size:14px;color:var(--mut)}.vone{color:var(--amb);font-weight:600;font-size:13px}
 a{color:inherit;text-underline-offset:3px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
@@ -199,7 +205,7 @@ a{color:inherit;text-underline-offset:3px}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1e21;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:20;display:flex;align-items:center;gap:12px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}#toast.hide{display:none}#toast .undo{min-height:40px;padding:0 16px;border:2px solid #fff;border-radius:8px;background:none;color:#fff;font:700 15px inherit;font-family:inherit}.it.kept{outline:2px dashed var(--line);outline-offset:2px}
 footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){.row{grid-template-columns:1fr}.rt{justify-content:flex-start}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}.tab .ts{display:none}
+html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}.tab .ts{display:none}.tabs.t4.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:560px){.tabs.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;touch-action:manipulation}.tabs .tab{min-height:40px;padding:0 2px;font-size:17px;text-align:center;overflow:hidden;text-overflow:ellipsis}.tabs .tab .tl{display:none}.tabs .tab .ts{display:inline}.tabs .tab .cnt{min-width:1.3em;margin-left:4px;padding:0 4px;font-size:13px}}
 @media (max-width:360px){.tabs .tab{font-size:15px}.tabs .tab .cnt{margin-left:2px;padding:0 3px;font-size:12px}}
 </style>
@@ -207,7 +213,8 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
   <div class="wrap">
     <div class="gsearch"><input id="gq" type="search" placeholder="Szukaj: część, numer, schemat, moment… (wyniki w zakładkach niżej)" aria-label="Szukaj w całej karcie"></div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-v="list" aria-selected="true"><span class="tl">Części i prace</span><span class="ts">Części</span></button>
+      <button class="tab" role="tab" data-v="list" aria-selected="true"><span class="tl">Prace</span><span class="ts">Prace</span></button>
+      <button class="tab" role="tab" data-v="buy" aria-selected="false"><span class="tl">Części do kupienia</span><span class="ts">Części</span></button>
       <button class="tab" role="tab" data-v="cat" aria-selected="false"><span class="tl">Schematy i katalog</span><span class="ts">Schematy</span></button>
       <button class="tab" role="tab" data-v="nm" aria-selected="false"><span class="tl">Momenty dokręcania</span><span class="ts">Momenty</span></button>
     </div>
@@ -227,6 +234,19 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
       <p class="note" id="note"></p>
       <div id="newBox"></div>
       <div id="list"></div>
+    </section>
+    <section id="vBuy" class="hide">
+      <div class="tools"><button class="add" id="bAdd">+ Dodaj część do kupienia</button></div>
+      <div class="chips" id="bChips" role="group" aria-label="Etap">
+        <button class="chip" data-b="open" aria-pressed="true">Aktywne</button>
+        <button class="chip" data-b="0" aria-pressed="false">Do kupienia</button>
+        <button class="chip" data-b="1" aria-pressed="false">Zamówione</button>
+        <button class="chip" data-b="2" aria-pressed="false">Odebrane</button>
+        <button class="chip" data-b="3" aria-pressed="false">Zamontowane</button>
+      </div>
+      <p class="note">Kliknij etap, żeby przejść do następnego: Do kupienia → Zamówione → Odebrane → Zamontowane. Zamontowane możesz usunąć z listy. „Kopiuj” kopiuje numer bez spacji, gotowy do wklejenia w sklepie.</p>
+      <div id="bNew"></div>
+      <div id="bList"></div>
     </section>
     <section id="vCat" class="hide">
       <p class="note">Oficjalne schematy BMW z numerami części dla tego auta (katalog dobrany pod 320d M47N2, sedan, 10/2005). Rysunki można powiększać palcami, numery części są w tabeli pod rysunkiem.</p>
@@ -271,7 +291,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v3.0 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v3.1 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -306,7 +326,7 @@ async function login(p,quiet){
   if(!quiet)msg("Sprawdzam…");
   try{const d=await rpc("bmw_get",{p_pin:p});
     if(!d||!d.role){if(!quiet){msg("Zły PIN");const b=$("#lkBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}else store(false,null);return}
-    PIN=p;store(false,p);apply(d);enter(d.role);if(d.role==="owner")loadLog()}
+    PIN=p;store(false,p);apply(d);enter(d.role);if(d.role==="owner"){loadLog();buyRender()}}
   catch(e){msg(e.message||"Brak połączenia z bazą")}
 }
 function key(k){if(k==="c")pin="";else if(k==="b")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length===4){const p=pin;pin="";dots();login(p)}}
@@ -314,7 +334,38 @@ $("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)k
 document.addEventListener("keydown",e=>{if(!$("#lock").classList.contains("hide")){if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("b")}});
 function apply(d){cfg=d.cfg||{};parts=new Map(Object.entries(d.parts||{}));priv=new Map(Object.entries(d.priv||{}));
   $("#km").textContent=cfg.km?Number(cfg.km).toLocaleString("pl-PL")+" km"+(cfg.kmAt?" (wpisany "+cfg.kmAt+")":""):"–"}
-async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render();if(d.role==="owner")loadLog()}catch(e){}}
+async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render();if(d.role==="owner"){loadLog();buyRender()}}catch(e){}}
+/* ---------- lista zakupów (tylko właściciel) ---------- */
+const BST=[["Do kupienia","#d9381e"],["Zamówione","#c9a227"],["Odebrane","#2f7fa8"],["Zamontowane","#3d9a5b"]];let bF="open";
+const buys=()=>[...priv.entries()].filter(([,v])=>v&&v.kind==="buy").sort((a,b)=>(a[1].order??999)-(b[1].order??999));const bKeep=new Set();
+function buyRender(){if(role!=="owner")return;const a=document.activeElement;if(a&&$("#bNew").contains(a))return;
+  const q=$("#gq").value.trim().toLowerCase(),all=buys(),L=all.filter(([id,b])=>(bKeep.has(id)||(bF==="open"?(b.stage||0)<3:String(b.stage||0)===bF))&&(!q||[b.name,b.no,b.note].join(" ").toLowerCase().includes(q)));
+  document.querySelectorAll("#bChips .chip").forEach(c=>{const f=c.dataset.b,n=all.filter(([,b])=>f==="open"?(b.stage||0)<3:String(b.stage||0)===f).length;c.setAttribute("aria-pressed",f===bF);c.textContent=`${f==="open"?"Aktywne":BST[+f][0]} (${n})`});
+  $("#bList").innerHTML=L.length?L.map(([id,b])=>{const st=b.stage||0,nx=BST[st+1];const ref=b.ref&&parts.get(b.ref);
+    return `<div class="bit st${st}"><div class="btop"><b>${esc(b.name)}</b>${b.qty?`<span class="bqty">${esc(b.qty)} szt.</span>`:""}</div>
+    ${b.no?`<div class="bno"><code>${esc(b.no)}</code><button class="bcp" data-cp="${esc(id)}">Kopiuj</button></div>`:""}
+    ${b.note?`<div class="bref">${esc(b.note)}</div>`:""}${ref?`<div class="bref">Do pozycji: <button data-go="${esc(b.ref)}">${esc(ref.name)}</button></div>`:""}
+    <div class="bact"><button class="bst" style="--c:${BST[st][1]}" data-st="${esc(id)}" ${nx?"":"disabled"}>${esc(BST[st][0])}${nx?`<small>→ ${esc(nx[0])}</small>`:""}</button>${st===3?`<button class="btn del" data-bdel="${esc(id)}">Usuń z listy</button>`:""}</div></div>`}).join(""):`<div class="empty">${all.length?"Nic w tym widoku.":"Lista jest pusta. Dodaj część przyciskiem wyżej albo z pozycji w zakładce Prace."}</div>`}
+async function buySave(id,v){await rpc("bmw_save_priv",{p_pin:PIN,p_id:id,p_data:v});priv.set(id,v);buyRender()}
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.append(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}x.remove();return ok}}
+$("#bChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;bF=c.dataset.b;bKeep.clear();buyRender()});
+$("#bList").addEventListener("click",async e=>{
+  const cp=e.target.closest("[data-cp]");if(cp){const b=priv.get(cp.dataset.cp)||{};const t=String(b.no||"").replace(/(\d)\s+(?=\d)/g,"$1");toast(await copyTxt(t)?"Skopiowano: "+t:"Nie udało się skopiować");return}
+  const go=e.target.closest("[data-go]");if(go){const id=go.dataset.go;filter="all";zone="";syncChips();showView("list");open.add(id);render();const el=$(`.row[data-t="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
+  const sb=e.target.closest("[data-st]");if(sb){const id=sb.dataset.st,b={...(priv.get(id)||{})},st=b.stage||0;if(st>=3)return;sb.disabled=true;
+    bKeep.add(id);try{await buySave(id,{...b,stage:st+1,[["ord","rec","fit"][st]]:new Date().toISOString().slice(0,10)});toast(`${b.name}: ${BST[st+1][0]}`,async()=>{await buySave(id,b)})}catch(err){toast("Nie zapisano: "+err.message);sb.disabled=false}return}
+  const del=e.target.closest("[data-bdel]");if(del){const id=del.dataset.bdel,b=priv.get(id);if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Na pewno usunąć?";return}
+    try{await rpc("bmw_delete",{p_pin:PIN,p_id:id});priv.delete(id);buyRender();toast("Usunięte: "+(b?.name||""))}catch(err){toast(err.message)}}});
+function buyForm(pre){pre=pre||{};$("#bNew").innerHTML=`<div class="it"><div class="det"><h3 style="margin:0;font-size:22px">Część do kupienia</h3>
+  <label>Nazwa<input id="bN" value="${esc(pre.name||"")}"></label><label>Numer części<input id="bO" value="${esc(pre.no||"")}" autocomplete="off"></label>
+  <label>Ilość<input id="bQ" inputmode="numeric" value="${esc(pre.qty||"")}"></label><label>Uwagi<input id="bT" value="${esc(pre.note||"")}"></label>
+  <div class="acts"><button class="btn pri" id="bS">Dodaj</button><button class="btn" id="bX">Anuluj</button><span class="ok" id="bOk"></span></div></div></div>`;
+  $("#bX").onclick=()=>{$("#bNew").innerHTML=""};$("#bN").focus();
+  $("#bS").onclick=async()=>{const name=$("#bN").value.trim();if(!name){$("#bOk").textContent="Wpisz nazwę";return}
+    const id="s"+Date.now().toString(36),mx=Math.max(0,...buys().map(([,b])=>b.order||0));
+    try{await buySave(id,{kind:"buy",name,no:$("#bO").value.trim(),qty:$("#bQ").value.trim(),note:$("#bT").value.trim(),ref:pre.ref||"",stage:0,order:mx+1});$("#bNew").innerHTML="";bF="open";buyRender();toast("Dodane do części do kupienia")}catch(e){$("#bOk").textContent="Nie zapisano: "+e.message}}}
+$("#bAdd").addEventListener("click",()=>buyForm());
+
 /* ---------- historia zmian ---------- */
 let LOG=[];const FN={status:"status",partNo:"numer części",km:"przebieg",when:"data",doneBy:"kto zrobił",mechPrice:"cena mechanika",note:"uwagi",mechNote:"notatka mechanika",name:"nazwa",cat:"kategoria",links:"linki",intKm:"interwał km",intMon:"interwał mies.",zone:"miejsce na aucie",order:"kolejność"};
 function lastSeen(v){try{if(v)localStorage.setItem("e90logseen",v);return localStorage.getItem("e90logseen")||""}catch(e){return ""}}
@@ -336,7 +387,7 @@ $("#logList").addEventListener("click",e=>{const b=e.target.closest(".lrow");if(
 function enter(r){
   role=r;$("#lock").classList.add("hide");$("#app").classList.remove("hide");
   $("#roleTag").textContent=r==="owner"?"Właściciel":"Mechanik";
-  const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$("#logBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
+  const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$(".tab[data-v=buy]").classList.toggle("hide",!own);$(".tabs").classList.toggle("t4",own);$("#logBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
   for(const sel of [".stage","#zl",".leg","#meter","#q","#fc","#sortSel",".chip[data-f=due]",".chip[data-f=all]"])$(sel).classList.toggle("hide",!own);
   $(".chip[data-f=done]").textContent=own?"Historia (zrobione)":"Zrobione i sprawdzone";$("#addBtn").textContent=own?"+ Dodaj pozycję":"+ Zgłoś potrzebną część";
   $("#note").textContent=r==="owner"?"Kliknij pozycję, żeby zobaczyć szczegóły, ceny, historię i interwał wymiany. Własne rzeczy do wymiany lub serwisu dodasz przyciskiem „Dodaj pozycję”.":"Przy każdej pozycji kliknij status. „Zrobione” zapisuje dzisiejszą datę i aktualny przebieg. Brakującą część zgłoś przyciskiem na górze.";
@@ -430,7 +481,7 @@ function detail(id,p){
     <p class="est">${v.estSrc?"Skąd szacunek: "+esc(v.estSrc):""}</p>
     <label>Notatka prywatna<textarea data-v="ownerNote">${esc(v.ownerNote)}</textarea></label></div>`:""}
   <p class="est">${p.by==="mech"?"Dodał mechanik. ":""}${p.upd?"Ostatnia zmiana: "+esc(p.upd):""}</p>
-  <div class="acts"><button class="btn pri" data-a="save">Zapisz</button>${own?`<button class="btn del" data-a="del">Usuń</button>`:""}<span class="ok" role="status"></span></div></div>`;
+  <div class="acts"><button class="btn pri" data-a="save">Zapisz</button>${own?`<button class="btn" data-a="buy">+ Do części do kupienia</button><button class="btn del" data-a="del">Usuń</button>`:""}<span class="ok" role="status"></span></div></div>`;
 }
 function render(){
   if(!role)return;meter();paintCar();
@@ -462,6 +513,7 @@ $("#list").addEventListener("click",async e=>{
       toast(`Zapisano: ${st}`,async()=>{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:prev});parts.set(id,{...parts.get(id),...prev});render();load()});load()}catch(err){toast("Nie zapisano: "+err.message);mb.disabled=false}return}
   const t=e.target.closest(".row");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);pend=false;render();return}
   const b=e.target.closest("[data-a]");if(!b)return;const box=b.closest(".det"),id=box.dataset.id,ok=box.querySelector(".ok");
+  if(b.dataset.a==="buy"){const p=parts.get(id)||{};showView("buy");buyForm({name:p.name,no:p.partNo,ref:id});$("#vBuy").scrollIntoView({behavior:"smooth"});return}
   if(b.dataset.a==="del"){if(b.dataset.sure){try{await rpc("bmw_delete",{p_pin:PIN,p_id:id});open.delete(id);await load()}catch(err){toast(err.message)}return}b.dataset.sure=1;b.textContent="Na pewno usunąć?";return}
   const pd={};box.querySelectorAll("[data-f]").forEach(i=>pd[i.dataset.f]=i.value.trim());
   pd.upd=new Date().toLocaleString("pl-PL")+(role==="mech"?" (mechanik)":"");
@@ -509,7 +561,7 @@ $("#sSave").addEventListener("click",async()=>{const po=$("#sPo").value.trim(),p
   try{await rpc("bmw_set_pins",{p_pin:PIN,p_owner:po||null,p_mech:pm||null});if(po){PIN=po;store(false,po)}$("#sMsg").textContent="Zapisane."}catch(e){$("#sMsg").textContent="Nie udało się zapisać: "+e.message}});
 
 /* ---------- zakładki, katalog, momenty ---------- */
-function showView(v){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));$("#vList").classList.toggle("hide",v!=="list");$("#vCat").classList.toggle("hide",v!=="cat");$("#vNm").classList.toggle("hide",v!=="nm")}
+function showView(v){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));$("#vList").classList.toggle("hide",v!=="list");$("#vCat").classList.toggle("hide",v!=="cat");$("#vBuy").classList.toggle("hide",v!=="buy");$("#vNm").classList.toggle("hide",v!=="nm")}
 document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)showView(t.dataset.v)});
 function linksRender(){const q=$("#gq").value.trim().toLowerCase();const L=LINKS.filter(x=>!q||x[2].toLowerCase().includes(q)||x[1].includes(q));$("#links").innerHTML=L.map(([k,id,t])=>{const u=k==="g"?`${RO}partgrp?id=${VID}&mg=${id}`:`${RO}showparts?id=${VID}&diagId=${id}`;return `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${k==="g"?"grupa "+esc(id):"schemat "+esc(id)} · RealOEM</span></a>`}).join("")||`<div class="empty">Brak schematu o tej nazwie. Otwórz „Silnik: wszystkie schematy” albo grupę.</div>`}linksRender();
 const VL={ok:`<span class="vok">Potwierdzone 2 źródłami</span>`,tis:`<span class="vtis">BMW TIS</span>`,x:`<span class="vone">TIS, sprawdź</span>`};
@@ -520,10 +572,10 @@ $("#nq").addEventListener("input",nmRender);nmRender();
 /* ---------- wyszukiwarka ---------- */
 function countNm(q){return NMG.reduce((a,[g,r])=>a+r.filter(x=>(g+" "+x.join(" ")).toLowerCase().includes(q)).length,0)}
 function gsearch(){const q=$("#gq").value.trim();$("#q").value=q;$("#nq").value=q;if(q&&role==="owner"&&filter==="todo"){filter="all";syncChips()}
-  const ql=q.toLowerCase(),T={list:["Części i prace","Części"],cat:["Schematy i katalog","Schematy"],nm:["Momenty dokręcania","Momenty"]},N={};
-  if(q){N.list=[...parts.values()].filter(p=>[p.name,p.partNo,p.note].join(" ").toLowerCase().includes(ql)).length;N.cat=LINKS.filter(x=>x[2].toLowerCase().includes(ql)).length;N.nm=countNm(ql)}
+  const ql=q.toLowerCase(),T={list:["Prace","Prace"],buy:["Części do kupienia","Części"],cat:["Schematy i katalog","Schematy"],nm:["Momenty dokręcania","Momenty"]},N={};
+  if(q){N.list=[...parts.values()].filter(p=>[p.name,p.partNo,p.note].join(" ").toLowerCase().includes(ql)).length;N.buy=buys().filter(([,b])=>[b.name,b.no,b.note].join(" ").toLowerCase().includes(ql)).length;N.cat=LINKS.filter(x=>x[2].toLowerCase().includes(ql)).length;N.nm=countNm(ql)}
   document.querySelectorAll(".tab").forEach(t=>{const v=t.dataset.v;t.innerHTML=`<span class="tl">${esc(T[v][0])}</span><span class="ts">${esc(T[v][1])}</span>`+(q?`<span class="cnt${N[v]?"":" z"}">${N[v]}</span>`:"")});
-  render();linksRender();nmRender()}
+  render();linksRender();nmRender();if(role==="owner")buyRender()}
 $("#gq").addEventListener("input",gsearch);
 
 /* ---------- bez powiększania na telefonie ---------- */
