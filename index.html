@@ -86,7 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
         <h1>Remont BMW E90 320d</h1>
         <p class="sub">M47N2 150 KM · 10/2005 · bez DPF · lakier A22 · VIN (7 ost.) <b class="vin">VA23152</b> · przebieg <span id="km">–</span></p>
       </div>
-      <div class="who"><span class="tag" id="roleTag"></span><button class="hbtn" id="setBtn">Ustawienia</button><button class="hbtn" id="outBtn">Wyloguj</button></div>
+      <div class="who"><span class="tag" id="roleTag"></span><button class="hbtn" id="logBtn">Historia zmian<span class="lnew hide" id="logNew"></span></button><button class="hbtn" id="setBtn">Ustawienia</button><button class="hbtn" id="outBtn">Wyloguj</button></div>
     </div>
     <form class="kmf" id="kmF"><input id="kmIn" inputmode="numeric" placeholder="np. 501200" aria-label="Aktualny przebieg"><button class="hbtn">Zapisz przebieg</button><span id="kmMsg">Wpisuj przebieg co jakiś czas, żeby przypomnienia działały.</span></form>
     <div class="stage">
@@ -243,6 +243,13 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 <style>
 #setDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
 #setDlg .pane{background:var(--card);border-radius:14px;padding:20px;width:min(440px,100%);display:grid;gap:12px}#setDlg h2{margin:0;font-size:28px}
+#logDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px;z-index:9}
+#logDlg .pane{background:var(--card);border-radius:14px;padding:16px;width:min(620px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-rows:auto auto 1fr;gap:10px}
+#logDlg h2{margin:0;font-size:26px}.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.lchk{display:flex;gap:8px;align-items:center;font-size:15px}
+.loglist{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.lday{font-weight:700;font-size:14px;color:var(--mut);margin:12px 0 4px}.lday::first-letter{text-transform:uppercase}
+.lrow{display:grid;grid-template-columns:3.2em 1fr;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;color:inherit;cursor:pointer}
+.lrow time{color:var(--mut);font-size:14px}.lrow b{display:block}.lrow small{color:var(--mut);font-size:13px}.lwho{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;background:var(--line)}.lwho.m{background:#7b61c9;color:#fff}
+.lnew{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 5px;border-radius:9px;background:#d9381e;color:#fff;font-size:12px;line-height:1.5;text-align:center}
 </style>
 <div id="setDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="pane">
@@ -255,9 +262,16 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
     <div class="acts"><button class="btn pri" id="sSave">Zapisz</button><button class="btn" id="sClose">Zamknij</button></div>
   </div>
 </div>
+<div id="logDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="logH">
+  <div class="pane">
+    <div class="lhead"><h2 id="logH">Historia zmian</h2><button class="btn" id="logX">Zamknij</button></div>
+    <label class="lchk"><input type="checkbox" id="logMech" checked> Tylko to, co zrobił mechanik</label>
+    <div id="logList" class="loglist"></div>
+  </div>
+</div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.9 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v3.0 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -292,7 +306,7 @@ async function login(p,quiet){
   if(!quiet)msg("Sprawdzam…");
   try{const d=await rpc("bmw_get",{p_pin:p});
     if(!d||!d.role){if(!quiet){msg("Zły PIN");const b=$("#lkBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}else store(false,null);return}
-    PIN=p;store(false,p);apply(d);enter(d.role)}
+    PIN=p;store(false,p);apply(d);enter(d.role);if(d.role==="owner")loadLog()}
   catch(e){msg(e.message||"Brak połączenia z bazą")}
 }
 function key(k){if(k==="c")pin="";else if(k==="b")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length===4){const p=pin;pin="";dots();login(p)}}
@@ -300,11 +314,29 @@ $("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)k
 document.addEventListener("keydown",e=>{if(!$("#lock").classList.contains("hide")){if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("b")}});
 function apply(d){cfg=d.cfg||{};parts=new Map(Object.entries(d.parts||{}));priv=new Map(Object.entries(d.priv||{}));
   $("#km").textContent=cfg.km?Number(cfg.km).toLocaleString("pl-PL")+" km"+(cfg.kmAt?" (wpisany "+cfg.kmAt+")":""):"–"}
-async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render()}catch(e){}}
+async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render();if(d.role==="owner")loadLog()}catch(e){}}
+/* ---------- historia zmian ---------- */
+let LOG=[];const FN={status:"status",partNo:"numer części",km:"przebieg",when:"data",doneBy:"kto zrobił",mechPrice:"cena mechanika",note:"uwagi",mechNote:"notatka mechanika",name:"nazwa",cat:"kategoria",links:"linki",intKm:"interwał km",intMon:"interwał mies.",zone:"miejsce na aucie",order:"kolejność"};
+function lastSeen(v){try{if(v)localStorage.setItem("e90logseen",v);return localStorage.getItem("e90logseen")||""}catch(e){return ""}}
+async function loadLog(){try{LOG=await rpc("bmw_log",{p_pin:PIN,p_limit:400})||[];const ls=lastSeen(),n=LOG.filter(l=>l.who==="mech"&&l.at>ls).length;$("#logNew").textContent=n;$("#logNew").classList.toggle("hide",!n||!ls);if(!$("#logDlg").classList.contains("hide"))logRender()}catch(e){}}
+function logRender(){const only=$("#logMech").checked,L=LOG.filter(l=>!only||l.who==="mech");
+  if(!L.length){$("#logList").innerHTML=`<p class="note">${only?"Mechanik jeszcze nic nie zmienił.":"Brak zmian."}</p>`;return}
+  let h="",day="";for(const l of L){const t=new Date(l.at),dd=t.toLocaleDateString("pl-PL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    if(dd!==day){day=dd;h+=`<div class="lday">${esc(dd)}</div>`}
+    const what=l.action==="new"?`dodał pozycję${l.new_status?" · "+esc(l.new_status):""}`:l.action==="delete"?"usunął pozycję":l.action==="status"?`${esc(l.old_status||"–")} → <b style="display:inline">${esc(l.new_status||"–")}</b>`:"zmienił: "+esc((l.fields||[]).map(f=>FN[f]||f).join(", "));
+    const more=l.action==="status"&&(l.fields||[]).filter(f=>f!=="status").length?` · też: ${esc(l.fields.filter(f=>f!=="status").map(f=>FN[f]||f).join(", "))}`:"";
+    h+=`<button class="lrow" data-id="${esc(l.part_id||"")}"><time>${t.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time><span><b>${esc(l.part_name||l.part_id||"")}</b><small><span class="lwho${l.who==="mech"?" m":""}">${l.who==="mech"?"Mechanik":"Ty"}</span>${what}${more}</small></span></button>`}
+  $("#logList").innerHTML=h}
+$("#logBtn").addEventListener("click",async()=>{$("#logDlg").classList.remove("hide");$("#logList").innerHTML=`<p class="note">Wczytuję…</p>`;await loadLog();logRender();if(LOG[0])lastSeen(LOG[0].at);$("#logNew").classList.add("hide")});
+$("#logX").addEventListener("click",()=>$("#logDlg").classList.add("hide"));
+$("#logDlg").addEventListener("click",e=>{if(e.target.id==="logDlg")$("#logDlg").classList.add("hide")});
+$("#logMech").addEventListener("change",logRender);
+$("#logList").addEventListener("click",e=>{const b=e.target.closest(".lrow");if(!b||!parts.has(b.dataset.id))return;const id=b.dataset.id;$("#logDlg").classList.add("hide");filter="all";zone="";syncChips();$("#gq").value="";$("#q").value="";showView("list");open.add(id);render();
+  const el=$(`.row[data-t="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})});
 function enter(r){
   role=r;$("#lock").classList.add("hide");$("#app").classList.remove("hide");
   $("#roleTag").textContent=r==="owner"?"Właściciel":"Mechanik";
-  const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
+  const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$("#logBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
   for(const sel of [".stage","#zl",".leg","#meter","#q","#fc","#sortSel",".chip[data-f=due]",".chip[data-f=all]"])$(sel).classList.toggle("hide",!own);
   $(".chip[data-f=done]").textContent=own?"Historia (zrobione)":"Zrobione i sprawdzone";$("#addBtn").textContent=own?"+ Dodaj pozycję":"+ Zgłoś potrzebną część";
   $("#note").textContent=r==="owner"?"Kliknij pozycję, żeby zobaczyć szczegóły, ceny, historię i interwał wymiany. Własne rzeczy do wymiany lub serwisu dodasz przyciskiem „Dodaj pozycję”.":"Przy każdej pozycji kliknij status. „Zrobione” zapisuje dzisiejszą datę i aktualny przebieg. Brakującą część zgłoś przyciskiem na górze.";
