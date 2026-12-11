@@ -62,7 +62,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .kmf span{color:#c3c9ce;font-size:14px}
 .stage{margin-top:14px;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#4a5056 0%,#30353a 55%,#25292d 100%);overflow:hidden}
 .stage svg{width:100%;height:auto;display:block}
-.mk{cursor:pointer}.mk .ring{fill:none;stroke-width:3;opacity:0}
+.mk{cursor:pointer}.stage{position:relative}.mtip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:#111417;color:#fff;border:1px solid #3a4148;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:5;display:none}.mtip b{display:block;font-size:14px}.mtip span{color:#b8c0c7}.mtip.due span{color:#ff7a5c}.mk .ring{fill:none;stroke-width:3;opacity:0}
 .mk.due .ring{stroke:#ff5a3c;animation:pl 1.6s infinite}
 @keyframes pl{0%{opacity:.9;r:15}100%{opacity:0;r:30}}
 .mk:hover .dot,.mk:focus .dot{stroke-width:4}
@@ -140,6 +140,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
         <use href="#wheel" x="705" y="257"/>
         <g id="mks"></g>
       </svg>
+      <div class="mtip" id="mtip"></div>
     </div>
     <div class="zl" id="zl"></div>
     <div class="leg">Czerwony punkt: minął termin wymiany wg przebiegu albo daty. Pomarańczowy: otwarte prace w tym remoncie. Kliknij punkt na aucie albo przycisk, żeby zobaczyć części.</div>
@@ -251,7 +252,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.1 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.2 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -325,6 +326,17 @@ function setZone(z){zone=zone===z?"":z;if(zone){filter="all";syncChips()}showVie
 $("#mks").addEventListener("click",e=>{const m=e.target.closest(".mk");if(m)setZone(m.dataset.z)});
 $("#mks").addEventListener("keydown",e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setZone(m.dataset.z)}});
 $("#zl").addEventListener("click",e=>{const b=e.target.closest(".zb");if(b)setZone(b.dataset.z)});
+function showTip(m){const t=$("#mtip"),z=m.dataset.z,c=m.querySelector(".dot"),sv=m.ownerSVGElement,r=sv.getBoundingClientRect(),st=t.parentElement.getBoundingClientRect(),k=r.width/900;
+  const ps=[...parts.values()].filter(p=>zoneOf(p)===z),open=ps.filter(p=>!isDone(p)).length,late=ps.filter(p=>due(p)?.st==="due").length;
+  t.className="mtip"+(late?" due":"");t.innerHTML=`<b>${esc(ZONES[z])}</b><span>${late?late+" po terminie · ":""}${open?open+" do zrobienia":"nic otwartego"}</span>`;
+  t.style.left=(r.left-st.left+(+c.getAttribute("cx"))*k)+"px";t.style.top=(r.top-st.top+(+c.getAttribute("cy"))*k)+"px";t.style.transform="";t.style.display="block";
+  if(t.getBoundingClientRect().top<st.top+4)t.style.transform="translate(-50%,16px)";
+  const b=t.getBoundingClientRect(),sl=st.left;if(b.left<sl+4)t.style.left=(parseFloat(t.style.left)+(sl+4-b.left))+"px";if(b.right>st.right-4)t.style.left=(parseFloat(t.style.left)-(b.right-st.right+4))+"px"}
+function hideTip(){$("#mtip").style.display="none"}
+$("#mks").addEventListener("mouseover",e=>{const m=e.target.closest(".mk");if(m)showTip(m)});
+$("#mks").addEventListener("mouseout",e=>{const m=e.target.closest(".mk");if(m&&!m.contains(e.relatedTarget))hideTip()});
+$("#mks").addEventListener("focusin",e=>{const m=e.target.closest(".mk");if(m)showTip(m)});
+$("#mks").addEventListener("focusout",hideTip);
 
 /* ---------- lista ---------- */
 const isDone=p=>p.status==="Zrobione"||p.status==="Sprawdzone";
