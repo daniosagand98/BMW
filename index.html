@@ -253,7 +253,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.3 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.4 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -261,7 +261,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 const SB="https://tpoyenlvzzkhtjkmazao.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwb3llbmx2enpraHRqa21hemFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyOTUwNTYsImV4cCI6MjEwNjg3MTA1Nn0.G1gegWIBNgUMcLjxkoCQoPILFuwxPV8tsHPbUEVBE2g";
 async function rpc(fn,args){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error(j?.message||"Błąd połączenia");return j}
 const STAT={"Do sprawdzenia":"#f6e7a6","Do decyzji":"#f7cf9f","Do zamówienia":"#f4b4a8","Zamówione":"#b9d2f5","Kupił mechanik":"#e3c4f2","Dostarczone":"#acdfd6","Do zrobienia":"#d6cdf3","Części do zamówienia":"#f4b4a8","Sprawdzone":"#c9e7f0","Zrobione":"#b9e3c2"};
-const MSTAT=[["Zrobione","#3d9a5b"],["Sprawdzone","#2f7fa8"],["Do sprawdzenia","#c9a227"],["Do zrobienia","#7b61c9"],["Części do zamówienia","#d9381e"]];
+const MSTAT=[["Zrobione","#3d9a5b"],["Sprawdzone","#2f7fa8"],["Do zrobienia","#7b61c9"],["Do sprawdzenia","#c9a227"],["Części do zamówienia","#d9381e"]];
 const STATS=Object.keys(STAT);
 const CATS=["Silnik","Skrzynia","Zawieszenie","Hamulce","Nadwozie","Wnętrze","Inne"];
 const ZONES={front:"Przód: zderzak i lampy",engine:"Silnik, turbo, wydech",glass:"Szyba",interior:"Wnętrze",rear:"Tył",gear:"Skrzynia",fa:"Zawieszenie przód",ra:"Zawieszenie tył",brakes:"Hamulce"};
