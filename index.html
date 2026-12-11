@@ -195,7 +195,7 @@ a{color:inherit;text-underline-offset:3px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
 .links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none}
 .links a b{display:block}.links a span{font-size:13px;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1e21;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1e21;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:20;display:flex;align-items:center;gap:12px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}#toast.hide{display:none}#toast .undo{min-height:40px;padding:0 16px;border:2px solid #fff;border-radius:8px;background:none;color:#fff;font:700 15px inherit;font-family:inherit}.it.kept{outline:2px dashed var(--line);outline-offset:2px}
 footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){.row{grid-template-columns:1fr}.rt{justify-content:flex-start}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}.tab .ts{display:none}
@@ -255,7 +255,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.7 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.8 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -277,8 +277,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const zl=n=>Math.round(n).toLocaleString("pl-PL")+" zł";
 const num=v=>{const n=parseFloat(String(v??"").replace(",",".").replace(/\s/g,""));return isFinite(n)?n:0};
-let role=null,PIN="",cfg={},parts=new Map(),priv=new Map(),filter="todo",zone="",open=new Set(),pend=false,pin="",timer=null;
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hide"),2600)}
+let role=null,PIN="",cfg={},parts=new Map(),priv=new Map(),filter="todo",zone="",open=new Set(),keep=new Set(),pend=false,pin="",timer=null;
+function toast(t,undo){const e=$("#toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);
+  if(undo){const b=document.createElement("button");b.className="undo";b.textContent="Cofnij";b.onclick=async()=>{b.disabled=true;e.classList.add("hide");try{await undo();toast("Cofnięte")}catch(err){toast("Nie udało się cofnąć: "+err.message)}};e.append(" ",b)}
+  toast.t=setTimeout(()=>e.classList.add("hide"),undo?8000:2600)}
 function store(get,val){try{if(get)return sessionStorage.getItem("e90pin")||localStorage.getItem("e90pin");if(val===null){sessionStorage.removeItem("e90pin");localStorage.removeItem("e90pin")}else{sessionStorage.setItem("e90pin",val);if($("#remember").checked)localStorage.setItem("e90pin",val)}}catch(e){}return null}
 
 /* ---------- PIN ---------- */
@@ -346,7 +348,7 @@ const isDone=p=>p.status==="Zrobione"||p.status==="Sprawdzone";
 function vis(){
   const q=$("#q").value.trim().toLowerCase(),c=$("#fc").value;
   return [...parts.entries()].filter(([id,p])=>{
-    if(filter==="todo"&&isDone(p)&&!(role==="mech"&&q))return false;if(filter==="done"&&!isDone(p))return false;if(filter==="due"&&!due(p)?.st)return false;
+    if(!keep.has(id)){if(filter==="todo"&&isDone(p)&&!(role==="mech"&&q))return false;if(filter==="done"&&!isDone(p))return false;if(filter==="due"&&!due(p)?.st)return false}
     if(zone&&zoneOf(p)!==zone)return false;if(c&&p.cat!==c)return false;
     if(q){const t=[p.name,p.partNo,p.note,p.mechNote,role==="owner"?(priv.get(id)||{}).ownerNote:""].join(" ").toLowerCase();if(!t.includes(q))return false}
     return true}).sort((a,b)=>(a[1].order??999)-(b[1].order??999));
@@ -397,7 +399,7 @@ function render(){
   if(!role)return;meter();paintCar();
   const a=document.activeElement;if(a&&$("#list").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;return}
   pend=false;const items=vis();
-  if(role==="mech"){$("#list").innerHTML=items.length?items.map(([id,p])=>`<div class="it"><div class="row" style="cursor:default"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}</span><span class="rt">${stPill(p.status)}</span></div>${p.note?`<div class="minfo">${esc(p.note)}</div>`:""}<div class="mbtns">${MSTAT.map(([st,c])=>`<button class="mb" style="--c:${c}" data-ms="${esc(st)}" data-id="${esc(id)}" aria-pressed="${p.status===st}">${esc(st)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">${filter==="todo"?"Wszystko zrobione.":"Jeszcze nic nie oznaczono."}</div>`;return}
+  if(role==="mech"){$("#list").innerHTML=items.length?items.map(([id,p])=>`<div class="it${keep.has(id)?" kept":""}"><div class="row" style="cursor:default"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}</span><span class="rt">${stPill(p.status)}</span></div>${p.note?`<div class="minfo">${esc(p.note)}</div>`:""}<div class="mbtns">${MSTAT.map(([st,c])=>`<button class="mb" style="--c:${c}" data-ms="${esc(st)}" data-id="${esc(id)}" aria-pressed="${p.status===st}">${esc(st)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">${filter==="todo"?"Wszystko zrobione.":"Jeszcze nic nie oznaczono."}</div>`;return}
   let h=zone?`<p class="note">Strefa: <b>${esc(ZONES[zone])}</b> · <button class="btn" id="zx">Pokaż wszystkie strefy</button></p>`:"";
   if(!parts.size){$("#list").innerHTML=`<div class="empty">Lista jest pusta.</div>`;return}
   if(!items.length){$("#list").innerHTML=h+`<div class="empty">Brak pozycji dla tego filtra.</div>`;return}
@@ -411,12 +413,15 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pend)render()},0));
 $("#q").addEventListener("input",render);$("#fc").addEventListener("change",render);
 $("#fc").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 function syncChips(){document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filter))}
-$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;syncChips();render()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;keep.clear();syncChips();render()});
 $("#list").addEventListener("click",async e=>{
   if(e.target.id==="zx"){zone="";render();return}
   const mb=e.target.closest(".mb");if(mb){const id=mb.dataset.id,st=mb.dataset.ms,p=parts.get(id)||{},d={status:st,upd:new Date().toLocaleString("pl-PL")+" (mechanik)"};
     if(st==="Zrobione"||st==="Sprawdzone"){const t=new Date();d.when=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;d.doneBy="mechanik";if(st==="Zrobione"&&!p.km&&cfg.km)d.km=String(cfg.km)}
-    mb.disabled=true;try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:d});parts.set(id,{...p,...d});render();toast(st);load()}catch(err){toast("Nie zapisano: "+err.message);mb.disabled=false}return}
+    if(p.status===st)return;
+    const prev={status:p.status||"Do zrobienia",when:p.when||"",km:p.km||"",doneBy:p.doneBy||"",upd:new Date().toLocaleString("pl-PL")+" (mechanik, cofnięte)"};
+    mb.disabled=true;try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:d});keep.add(id);parts.set(id,{...p,...d});render();
+      toast(`Zapisano: ${st}`,async()=>{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:prev});parts.set(id,{...parts.get(id),...prev});render();load()});load()}catch(err){toast("Nie zapisano: "+err.message);mb.disabled=false}return}
   const t=e.target.closest(".row");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);pend=false;render();return}
   const b=e.target.closest("[data-a]");if(!b)return;const box=b.closest(".det"),id=box.dataset.id,ok=box.querySelector(".ok");
   if(b.dataset.a==="del"){if(b.dataset.sure){try{await rpc("bmw_delete",{p_pin:PIN,p_id:id});open.delete(id);await load()}catch(err){toast(err.message)}return}b.dataset.sure=1;b.textContent="Na pewno usunąć?";return}
@@ -425,7 +430,7 @@ $("#list").addEventListener("click",async e=>{
   b.disabled=true;ok.textContent="Zapisuję…";
   try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:pd});
     if(role==="owner"){const v={...(priv.get(id)||{})};box.querySelectorAll("[data-v]").forEach(i=>v[i.dataset.v]=i.value.trim());await rpc("bmw_save_priv",{p_pin:PIN,p_id:id,p_data:v})}
-    ok.textContent="Zapisane";b.disabled=false;document.activeElement?.blur?.();await load();toast("Zapisane")}
+    keep.add(id);ok.textContent="Zapisane";b.disabled=false;document.activeElement?.blur?.();await load();toast("Zapisane")}
   catch(err){ok.textContent="Nie udało się zapisać: "+err.message;b.disabled=false}});
 
 /* ---------- dodawanie ---------- */
