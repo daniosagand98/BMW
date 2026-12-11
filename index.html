@@ -298,7 +298,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v3.3 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v3.4 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -349,9 +349,9 @@ function buyRender(){if(role!=="owner"||DRAG)return;const a=document.activeEleme
   const q=$("#gq").value.trim().toLowerCase(),all=buys(),L=all.filter(([id,b])=>(bKeep.has(id)||(bF==="open"?(b.stage||0)<3:String(b.stage||0)===bF))&&(!q||[b.name,b.no,b.note].join(" ").toLowerCase().includes(q)));
   document.querySelectorAll("#bChips .chip").forEach(c=>{const f=c.dataset.b,n=all.filter(([,b])=>f==="open"?(b.stage||0)<3:String(b.stage||0)===f).length;c.setAttribute("aria-pressed",f===bF);c.textContent=`${f==="open"?"Aktywne":BST[+f][0]} (${n})`});
   $("#bList").innerHTML=L.length?L.map(([id,b])=>{const st=b.stage||0,nx=BST[st+1],ref=b.ref&&parts.get(b.ref),x=bPrice(b),o=bOpen.has(id),nl=linkList(b).length;
-    return `<div class="bit st${st}" data-id="${esc(id)}"><button class="brow" data-bt="${esc(id)}" aria-expanded="${o}"><b>${esc(b.name)}</b><span class="bmeta">${b.qty?`<span class="bqty">${esc(b.qty)} szt.</span>`:""}${nl?`<span class="lcnt">linki: ${nl}</span>`:""}${x.a||x.b?`<span class="pr${x.real?"":" est"}">${x.real?zl(x.real):"≈ "+rng(x.a,x.b)}</span>`:""}</span></button>
+    return `<div class="bit st${st}" data-id="${esc(id)}"><button class="brow" data-bt="${esc(id)}" aria-expanded="${o}"><b>${esc(b.name)}</b><span class="bmeta">${b.qty?`<span class="bqty">${esc(b.qty)} szt.</span>`:""}${nl?`<span class="lcnt">linki: ${nl}</span>`:""}${x.a||x.b?`<span class="pr${x.real?"":" est"}">${pLabel(x)}</span>`:""}</span></button>
     ${b.no?`<div class="bno"><code>${esc(b.no)}</code><button class="bcp" data-cp="${esc(id)}">Kopiuj</button></div>`:""}
-    ${b.note&&!o?`<div class="bref">${esc(b.note)}</div>`:""}${ref&&!o?`<div class="bref">Do pracy: <button data-go="${esc(b.ref)}">${esc(ref.name)}</button></div>`:""}
+    ${b.quoteNote&&!o?`<div class="bref"><b>Wycena:</b> ${esc(b.quoteNote)}</div>`:""}${b.note&&!o?`<div class="bref">${esc(b.note)}</div>`:""}${ref&&!o?`<div class="bref">Do pracy: <button data-go="${esc(b.ref)}">${esc(ref.name)}</button></div>`:""}
     <div class="bact"><button class="bst" style="--c:${BST[st][1]}" data-st="${esc(id)}" ${nx?"":"disabled"}>${esc(BST[st][0])}${nx?`<small>→ ${esc(nx[0])}</small>`:""}</button>${st===3&&!o?`<button class="btn del" data-bdel="${esc(id)}">Usuń z listy</button>`:""}</div>
     ${o?bDetail(id,b):""}</div>`}).join(""):`<div class="empty">${all.length?"Nic w tym widoku.":"Lista jest pusta. Dodaj część przyciskiem wyżej albo z pracy w zakładce Prace."}</div>`}
 function bDetail(id,b){const works=[...parts.entries()].sort((a,c)=>(a[1].order??999)-(c[1].order??999));
@@ -360,6 +360,7 @@ function bDetail(id,b){const works=[...parts.entries()].sort((a,c)=>(a[1].order?
     <label>Ilość<input data-b="qty" value="${esc(b.qty)}"></label>
     <label>Etap<select data-b="stage">${BST.map(([n],i)=>`<option value="${i}"${i===(b.stage||0)?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
     <label>Szacunek od (zł)<input data-b="estMin" inputmode="decimal" value="${esc(b.estMin)}"></label><label>Szacunek do (zł)<input data-b="estMax" inputmode="decimal" value="${esc(b.estMax)}"></label>
+    <label>Wycena (zł, razem)<input data-b="quote" inputmode="decimal" value="${esc(b.quote)}"></label><label>Marka / skąd wycena<input data-b="quoteNote" value="${esc(b.quoteNote)}"></label>
     <label>Ile kosztowało – zapłacone (zł)<input data-b="price" inputmode="decimal" value="${esc(b.price)}"></label><label>Sklep / gdzie kupione<input data-b="shop" value="${esc(b.shop)}"></label>
     <label>Do pracy<select data-b="ref"><option value="">– bez przypisania –</option>${works.map(([wid,w])=>`<option value="${esc(wid)}"${wid===b.ref?" selected":""}>${esc(w.name)}</option>`).join("")}</select></label></div>
     ${b.estSrc?`<p class="est">Skąd szacunek: ${esc(b.estSrc)}</p>`:""}
@@ -500,9 +501,9 @@ function meter(){
   $("#barI").style.width=(all.length?Math.round(done/all.length*100):0)+"%";$("#barL").textContent=`Zrobione ${done} z ${all.length} pozycji`+(role==="owner"?` · po terminie: ${ndue}`:"");
   if(role!=="owner"){$("#meter").innerHTML=`<div><b>${all.length-done}</b><span>pozycji do zrobienia</span></div><div><b>${all.filter(([,p])=>p.by==="mech").length}</b><span>dodane przez mechanika</span></div>`;return}
   let mn=0,mx=0,sp=0,lab=0,lmn=0,lmx=0,left=0;
-  for(const [,b] of buys()){const r=num(b.price),a=num(b.estMin),c=num(b.estMax)||a;mn+=a;mx+=c;sp+=r;if(!r&&(b.stage||0)<1)left+=(a+c)/2}
+  for(const [,b] of buys()){const x=bPrice(b);mn+=x.a;mx+=x.b;sp+=x.real;if(!x.real&&(b.stage||0)<1)left+=(x.a+x.b)/2}
   for(const [id,p] of all){const v=priv.get(id)||{},a=num(v.laborMin),c=num(v.laborMax)||a;sp+=num(p.mechPrice);lab+=num(v.labor);lmn+=a;lmx+=c;if(!num(v.labor)&&!isDone(p))left+=(a+c)/2}
-  $("#meter").innerHTML=`<div><b>${rng(mn,mx)}</b><span>szacunek części</span></div><div><b>${rng(lmn,lmx)}</b><span>szacunek usług i robocizny</span></div><div><b>${zl(sp)}</b><span>wydane na części</span></div><div><b>${zl(lab)}</b><span>robocizna zapłacona</span></div><div><b>${zl(sp+lab)}</b><span>razem wydane</span></div><div><b>≈ ${zl(left)}</b><span>zostało do wydania wg szacunku</span></div>`;
+  $("#meter").innerHTML=`<div><b>${rng(mn,mx)}</b><span>części: wyceny i szacunki</span></div><div><b>${rng(lmn,lmx)}</b><span>szacunek usług i robocizny</span></div><div><b>${zl(sp)}</b><span>wydane na części</span></div><div><b>${zl(lab)}</b><span>robocizna zapłacona</span></div><div><b>${zl(sp+lab)}</b><span>razem wydane</span></div><div><b>≈ ${zl(left)}</b><span>zostało do wydania wg szacunku</span></div>`;
 }
 const stPill=s=>`<span class="st" style="background:${STAT[s]||"#ddd"}">${esc(s||"–")}</span>`;
 function rowPrice(id,p){if(role!=="owner")return "";const v=priv.get(id)||{};let a=num(v.labor)||num(v.laborMin),c=num(v.labor)||num(v.laborMax)||num(v.laborMin),paid=num(v.labor);
@@ -516,7 +517,8 @@ function nextInfo(p){const ik=num(p.intKm),im=num(p.intMon);if(!ik&&!im)return "
   if(p.status!=="Zrobione")return `Interwał: ${ik?"co "+ik.toLocaleString("pl-PL")+" km":""}${ik&&im?" / ":""}${im?"co "+im+" mies.":""}. Następny termin policzy się, gdy status będzie „Zrobione” i wpiszesz przebieg albo datę.`;
   const d=due(p);return d?"Następna: "+d.why.replace(/^następna /,""):"Wpisz przebieg albo datę wykonania, żeby policzyć następny termin."}
 function usedOf(id){return buys().filter(([,b])=>b.ref===id)}
-function bPrice(b){const r=num(b.price);if(r)return {real:r,a:r,b:r};const a=num(b.estMin),c=num(b.estMax)||a;return {real:0,a,b:c}}
+function bPrice(b){const r=num(b.price);if(r)return {real:r,a:r,b:r};const q=num(b.quote);if(q)return {real:0,q,a:q,b:q};const a=num(b.estMin),c=num(b.estMax)||a;return {real:0,a,b:c}}
+function pLabel(x){return x.real?zl(x.real):x.q?"wycena "+zl(x.q):"≈ "+rng(x.a,x.b)}
 function rng(a,b){return a===b?zl(a):Math.round(a).toLocaleString("pl-PL")+"–"+zl(b)}
 function detail(id,p){
   const v=priv.get(id)||{},own=role==="owner",hasInt=num(p.intKm)||num(p.intMon),used=own?usedOf(id):[];
@@ -528,7 +530,7 @@ function detail(id,p){
     ${own?`<label>Robocizna zapłacona (zł)<input data-v="labor" inputmode="decimal" value="${esc(v.labor)}"></label>`:""}
   </div>
   ${own&&(v.laborMin||v.laborMax)?`<p class="est">Szacunek robocizny / usługi: ${esc(v.laborMin||"0")}${v.laborMax?"–"+esc(v.laborMax):""} zł${v.estSrc?" · "+esc(v.estSrc):""}</p>`:""}
-  ${own?`<div class="box"><h3>Części do tej pracy</h3>${used.length?`<div class="used">${used.map(([bid,b])=>{const x=bPrice(b);return `<button class="urow" data-bopen="${esc(bid)}"><span><b>${esc(b.name)}</b>${b.no?`<small>${esc(b.no)}</small>`:""}</span><span class="uright"><span class="bpill" style="--c:${BST[b.stage||0][1]}">${esc(BST[b.stage||0][0])}</span>${x.a||x.b?`<small>${x.real?zl(x.real):"≈ "+rng(x.a,x.b)}</small>`:""}</span></button>`}).join("")}</div><p class="est">Części razem: ${pa||pb?(pa===pb?zl(pa):"≈ "+rng(pa,pb)):"brak cen"}</p>`:`<p class="est">Brak przypisanych części.</p>`}<button class="btn" data-a="buy">+ Dodaj część do tej pracy</button></div>`:""}
+  ${own?`<div class="box"><h3>Części do tej pracy</h3>${used.length?`<div class="used">${used.map(([bid,b])=>{const x=bPrice(b);return `<button class="urow" data-bopen="${esc(bid)}"><span><b>${esc(b.name)}</b>${b.no?`<small>${esc(b.no)}</small>`:""}</span><span class="uright"><span class="bpill" style="--c:${BST[b.stage||0][1]}">${esc(BST[b.stage||0][0])}</span>${x.a||x.b?`<small>${pLabel(x)}</small>`:""}</span></button>`}).join("")}</div><p class="est">Części razem: ${pa||pb?(pa===pb?zl(pa):"≈ "+rng(pa,pb)):"brak cen"}</p>`:`<p class="est">Brak przypisanych części.</p>`}<button class="btn" data-a="buy">+ Dodaj część do tej pracy</button></div>`:""}
   <div class="box"><h3>Wykonanie</h3><div class="grid">
     <label>Przy jakim przebiegu (km)<input data-f="km" inputmode="numeric" value="${esc(p.km)}"></label>
     <label>Kiedy (np. 2026-12-20)<input data-f="when" value="${esc(p.when)}"></label></div>
