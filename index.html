@@ -190,6 +190,7 @@ td.nm2{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .vok{color:#2f8a4e;font-weight:600;font-size:13px}.vtis{color:var(--mut);font-weight:600;font-size:13px}
 .nmg{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}.nmg summary{cursor:pointer;padding:14px;font:700 20px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:10px;min-height:52px;align-items:center}.nmg summary small{font:500 14px Barlow,sans-serif;color:var(--mut)}.nmg table{margin:0 0 8px}
 .mbtns{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}.mb{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--c);background:var(--card);color:var(--ink);font-weight:600;flex:1 1 140px}.mb[aria-pressed=true]{background:var(--c);color:#fff}
+.plinks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.plinks a{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;text-decoration:none;font-weight:600}.ctag,.lcnt{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}.lcnt{color:var(--ink)}
 .minfo{padding:0 14px 10px;font-size:14px;color:var(--mut)}.vone{color:var(--amb);font-weight:600;font-size:13px}
 a{color:inherit;text-underline-offset:3px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
@@ -214,6 +215,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
       <div class="tools">
         <input id="q" type="hidden">
         <select id="fc" aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select>
+        <select id="sortSel" aria-label="Układ listy"><option value="order">Kolejność prac</option><option value="cat">Wg kategorii</option></select>
         <button class="add" id="addBtn">+ Dodaj pozycję</button>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filtr">
@@ -255,7 +257,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.8 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.9 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -303,7 +305,7 @@ function enter(r){
   role=r;$("#lock").classList.add("hide");$("#app").classList.remove("hide");
   $("#roleTag").textContent=r==="owner"?"Właściciel":"Mechanik";
   const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
-  for(const sel of [".stage","#zl",".leg","#meter","#q","#fc",".chip[data-f=due]",".chip[data-f=all]"])$(sel).classList.toggle("hide",!own);
+  for(const sel of [".stage","#zl",".leg","#meter","#q","#fc","#sortSel",".chip[data-f=due]",".chip[data-f=all]"])$(sel).classList.toggle("hide",!own);
   $(".chip[data-f=done]").textContent=own?"Historia (zrobione)":"Zrobione i sprawdzone";$("#addBtn").textContent=own?"+ Dodaj pozycję":"+ Zgłoś potrzebną część";
   $("#note").textContent=r==="owner"?"Kliknij pozycję, żeby zobaczyć szczegóły, ceny, historię i interwał wymiany. Własne rzeczy do wymiany lub serwisu dodasz przyciskiem „Dodaj pozycję”.":"Przy każdej pozycji kliknij status. „Zrobione” zapisuje dzisiejszą datę i aktualny przebieg. Brakującą część zgłoś przyciskiem na górze.";
   clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==="visible")load()},30000);
@@ -365,6 +367,8 @@ const stPill=s=>`<span class="st" style="background:${STAT[s]||"#ddd"}">${esc(s|
 function rowPrice(id,p){if(role!=="owner")return "";const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice);if(real)return `<span class="pr">${zl(real+num(v.labor))}</span>`;if(num(v.estMin))return `<span class="pr est">≈ ${esc(v.estMin)}${v.estMax?"–"+esc(v.estMax):""} zł</span>`;return ""}
 const opts=(list,cur)=>list.map(s=>`<option${s===cur?" selected":""}>${esc(s)}</option>`).join("");
 const zopts=cur=>Object.entries(ZONES).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${esc(v)}</option>`).join("");
+function linkList(p){return String(p.links||"").split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\/[^\s"<>]+$/i.test(x))}
+function linksHtml(p){const L=linkList(p);if(!L.length)return "";return `<div class="plinks">${L.map((u,i)=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,"")}catch(e){}return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${i+1}. ${esc(h)}</a>`}).join("")}</div>`}
 function detail(id,p){
   const v=priv.get(id)||{},own=role==="owner",d=due(p);
   return `<div class="det" data-id="${esc(id)}">
@@ -382,6 +386,7 @@ function detail(id,p){
     <label>Co ile miesięcy<input data-f="intMon" inputmode="numeric" value="${esc(p.intMon)}"></label>
     <label>Miejsce na aucie<select data-f="zone">${zopts(zoneOf(p))}</select></label></div>
     <p class="est">${d?esc(d.why):"Przypomnienie liczy się od przebiegu i daty ostatniej wymiany, gdy status to „Zrobione”."}${p.intSrc?" · "+esc(p.intSrc):""}</p></div>
+  <div class="box"><h3>Linki do ofert</h3>${linksHtml(p)}<label>Wklej linki, każdy w nowej linii<textarea data-f="links" rows="3" inputmode="url" placeholder="https://allegro.pl/...">${esc(p.links)}</textarea></label></div>
   <label>Uwagi do pracy (widzi mechanik)<textarea data-f="note">${esc(p.note)}</textarea></label>
   <label>Notatka mechanika<textarea data-f="mechNote">${esc(p.mechNote)}</textarea></label>
   ${own?`<div class="box"><h3>Ceny i kosztorys (tylko Ty)</h3><div class="grid">
@@ -399,18 +404,19 @@ function render(){
   if(!role)return;meter();paintCar();
   const a=document.activeElement;if(a&&$("#list").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;return}
   pend=false;const items=vis();
-  if(role==="mech"){$("#list").innerHTML=items.length?items.map(([id,p])=>`<div class="it${keep.has(id)?" kept":""}"><div class="row" style="cursor:default"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}</span><span class="rt">${stPill(p.status)}</span></div>${p.note?`<div class="minfo">${esc(p.note)}</div>`:""}<div class="mbtns">${MSTAT.map(([st,c])=>`<button class="mb" style="--c:${c}" data-ms="${esc(st)}" data-id="${esc(id)}" aria-pressed="${p.status===st}">${esc(st)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">${filter==="todo"?"Wszystko zrobione.":"Jeszcze nic nie oznaczono."}</div>`;return}
+  if(role==="mech"){$("#list").innerHTML=items.length?items.map(([id,p])=>`<div class="it${keep.has(id)?" kept":""}"><div class="row" style="cursor:default"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}</span><span class="rt">${stPill(p.status)}</span></div>${p.note?`<div class="minfo">${esc(p.note)}</div>`:""}${linksHtml(p)?`<div class="minfo">${linksHtml(p)}</div>`:""}<div class="mbtns">${MSTAT.map(([st,c])=>`<button class="mb" style="--c:${c}" data-ms="${esc(st)}" data-id="${esc(id)}" aria-pressed="${p.status===st}">${esc(st)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">${filter==="todo"?"Wszystko zrobione.":"Jeszcze nic nie oznaczono."}</div>`;return}
   let h=zone?`<p class="note">Strefa: <b>${esc(ZONES[zone])}</b> · <button class="btn" id="zx">Pokaż wszystkie strefy</button></p>`:"";
   if(!parts.size){$("#list").innerHTML=`<div class="empty">Lista jest pusta.</div>`;return}
   if(!items.length){$("#list").innerHTML=h+`<div class="empty">Brak pozycji dla tego filtra.</div>`;return}
-  for(const c of CATS){const arr=items.filter(([,p])=>(CATS.includes(p.cat)?p.cat:"Inne")===c);if(!arr.length)continue;
+  const byCat=$("#sortSel").value==="cat";for(const c of (byCat?CATS:["Kolejność prac"])){const arr=byCat?items.filter(([,p])=>(CATS.includes(p.cat)?p.cat:"Inne")===c):items;if(!arr.length)continue;
     h+=`<div class="cat">${esc(c)}<small>${arr.length} poz.</small></div>`;
     for(const [id,p] of arr){const o=open.has(id),d=due(p);
-      h+=`<div class="it${d?.st==="due"?" due":""}"><button class="row" data-t="${esc(id)}" aria-expanded="${o}"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}${p.km||p.when?`<span class="pn">Wymienione: ${p.km?esc(num(p.km).toLocaleString("pl-PL"))+" km":""}${p.km&&p.when?" · ":""}${esc(p.when||"")}</span>`:""}${d?.st==="due"?`<span class="dueT">Do wymiany: ${esc(d.why)}</span>`:d?.st==="soon"?`<span class="soonT">Wkrótce: ${esc(d.why)}</span>`:""}</span><span class="rt">${p.by==="mech"?`<span class="mech">mechanik</span>`:""}${rowPrice(id,p)}${stPill(p.status)}</span></button>${o?detail(id,p):""}</div>`}}
+      h+=`<div class="it${d?.st==="due"?" due":""}"><button class="row" data-t="${esc(id)}" aria-expanded="${o}"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}${p.km||p.when?`<span class="pn">Wymienione: ${p.km?esc(num(p.km).toLocaleString("pl-PL"))+" km":""}${p.km&&p.when?" · ":""}${esc(p.when||"")}</span>`:""}${d?.st==="due"?`<span class="dueT">Do wymiany: ${esc(d.why)}</span>`:d?.st==="soon"?`<span class="soonT">Wkrótce: ${esc(d.why)}</span>`:""}</span><span class="rt">${byCat?"":`<span class="ctag">${esc(p.cat||"Inne")}</span>`}${linkList(p).length?`<span class="lcnt">linki: ${linkList(p).length}</span>`:""}${p.by==="mech"?`<span class="mech">mechanik</span>`:""}${rowPrice(id,p)}${stPill(p.status)}</span></button>${o?detail(id,p):""}</div>`}}
   $("#list").innerHTML=h;
 }
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pend)render()},0));
-$("#q").addEventListener("input",render);$("#fc").addEventListener("change",render);
+$("#q").addEventListener("input",render);try{const so=localStorage.getItem("e90sort");if(so)$("#sortSel").value=so}catch(e){}
+$("#sortSel").addEventListener("change",()=>{try{localStorage.setItem("e90sort",$("#sortSel").value)}catch(e){}render()});$("#fc").addEventListener("change",render);
 $("#fc").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 function syncChips(){document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filter))}
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;keep.clear();syncChips();render()});
