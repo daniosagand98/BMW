@@ -152,7 +152,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 <style>
 main{padding:20px max(4vw,16px) 40px}
-.gsearch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gsearch input{flex:1 1 240px;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card)}.gsearch select{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}
+.gsearch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gsearch input{flex:1 1 240px;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card)}.tab .cnt{display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--line);font-size:15px;line-height:1.5;text-align:center}.tab .cnt.z{opacity:.5}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
 .tab{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font:700 19px "Barlow Condensed",sans-serif;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
@@ -198,10 +198,11 @@ a{color:inherit;text-underline-offset:3px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1e21;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
 footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){.row{grid-template-columns:1fr}.rt{justify-content:flex-start}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (max-width:560px){.tabs.tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.tabs .tab{white-space:normal;font-size:16px;line-height:1.15;padding:6px 4px;text-align:center}.tabs .tab .cnt{display:block;width:max-content;margin:3px auto 0}}
 </style>
 <main>
   <div class="wrap">
-    <div class="gsearch"><input id="gq" type="search" placeholder="Szukaj: część, numer, schemat, moment…" aria-label="Szukaj w całej karcie"><select id="gs" aria-label="Gdzie szukać"><option value="list">Części i prace</option><option value="cat">Schematy i katalog</option><option value="nm">Momenty dokręcania</option></select></div>
+    <div class="gsearch"><input id="gq" type="search" placeholder="Szukaj: część, numer, schemat, moment… (wyniki w zakładkach niżej)" aria-label="Szukaj w całej karcie"></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-v="list" aria-selected="true">Części i prace</button>
       <button class="tab" role="tab" data-v="cat" aria-selected="false">Schematy i katalog</button>
@@ -252,7 +253,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.2 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.3 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -474,13 +475,11 @@ $("#nq").addEventListener("input",nmRender);nmRender();
 /* ---------- wyszukiwarka ---------- */
 function countNm(q){return NMG.reduce((a,[g,r])=>a+r.filter(x=>(g+" "+x.join(" ")).toLowerCase().includes(q)).length,0)}
 function gsearch(){const q=$("#gq").value.trim();$("#q").value=q;$("#nq").value=q;if(q&&role==="owner"&&filter==="todo"){filter="all";syncChips()}
-  const ql=q.toLowerCase(),o=$("#gs").options;
-  if(q){const np=[...parts.values()].filter(p=>[p.name,p.partNo,p.note].join(" ").toLowerCase().includes(ql)).length,nl=LINKS.filter(x=>x[2].toLowerCase().includes(ql)).length;o[0].text=`Części i prace (${np})`;o[1].text=`Schematy i katalog (${nl})`;o[2].text=`Momenty dokręcania (${countNm(ql)})`}
-  else{o[0].text="Części i prace";o[1].text="Schematy i katalog";o[2].text="Momenty dokręcania"}
+  const ql=q.toLowerCase(),T={list:"Części i prace",cat:"Schematy i katalog",nm:"Momenty dokręcania"},N={};
+  if(q){N.list=[...parts.values()].filter(p=>[p.name,p.partNo,p.note].join(" ").toLowerCase().includes(ql)).length;N.cat=LINKS.filter(x=>x[2].toLowerCase().includes(ql)).length;N.nm=countNm(ql)}
+  document.querySelectorAll(".tab").forEach(t=>{const v=t.dataset.v;t.innerHTML=esc(T[v])+(q?`<span class="cnt${N[v]?"":" z"}">${N[v]}</span>`:"")});
   render();linksRender();nmRender()}
 $("#gq").addEventListener("input",gsearch);
-$("#gs").addEventListener("change",()=>showView($("#gs").value));
-document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)$("#gs").value=t.dataset.v});
 
 /* ---------- start ---------- */
 const saved=store(true);if(saved)login(saved,true);else msg("Wpisz swój PIN.");
