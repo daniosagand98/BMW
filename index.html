@@ -196,6 +196,10 @@ td.nm2{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .bno{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bno code{font:600 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;user-select:all;word-break:break-all}
 .bcp{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .bact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bst{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--c);background:none;font-weight:700;color:var(--ink)}.bst small{font-weight:500;color:var(--mut);margin-left:6px}
+.brow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.brow b{font-size:16px}.bmeta{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end}
+.bdet{padding:4px 0 0;border-top:1px solid var(--line)}.bpill{font-size:12px;font-weight:700;border:2px solid var(--c);border-radius:6px;padding:0 6px;white-space:nowrap}
+.used{display:grid;gap:6px;margin-bottom:8px}.urow{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font:inherit;color:inherit;cursor:pointer}.urow small{display:block;color:var(--mut);font-size:13px}.uright{display:grid;justify-items:end;align-content:start;gap:4px}
+details.more{border:1px dashed var(--line);border-radius:10px;padding:8px 12px}details.more summary{cursor:pointer;font-weight:600;color:var(--mut)}details.more[open]{display:grid;gap:10px}
 .bref{font-size:13px;color:var(--mut)}.bref button{text-align:left;border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .dragon .it,.dragon .bit{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .it.drag,.bit.drag{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.45);outline:2px solid var(--acc);transform:scale(1.02);transition:transform .12s}
@@ -294,7 +298,7 @@ html,body{overflow-x:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:none}
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v3.2 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v3.3 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -340,19 +344,37 @@ function apply(d){cfg=d.cfg||{};parts=new Map(Object.entries(d.parts||{}));priv=
 async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render();if(d.role==="owner"){loadLog();buyRender()}}catch(e){}}
 /* ---------- lista zakupów (tylko właściciel) ---------- */
 const BST=[["Do kupienia","#d9381e"],["Zamówione","#c9a227"],["Odebrane","#2f7fa8"],["Zamontowane","#3d9a5b"]];let bF="open";
-const buys=()=>[...priv.entries()].filter(([,v])=>v&&v.kind==="buy").sort((a,b)=>(a[1].order??999)-(b[1].order??999));const bKeep=new Set();
-function buyRender(){if(role!=="owner"||DRAG)return;const a=document.activeElement;if(a&&$("#bNew").contains(a))return;
+const buys=()=>[...priv.entries()].filter(([,v])=>v&&v.kind==="buy").sort((a,b)=>(a[1].order??999)-(b[1].order??999));const bKeep=new Set(),bOpen=new Set();
+function buyRender(){if(role!=="owner"||DRAG)return;const a=document.activeElement;if(a&&($("#bNew").contains(a)||$("#bList").contains(a))&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   const q=$("#gq").value.trim().toLowerCase(),all=buys(),L=all.filter(([id,b])=>(bKeep.has(id)||(bF==="open"?(b.stage||0)<3:String(b.stage||0)===bF))&&(!q||[b.name,b.no,b.note].join(" ").toLowerCase().includes(q)));
   document.querySelectorAll("#bChips .chip").forEach(c=>{const f=c.dataset.b,n=all.filter(([,b])=>f==="open"?(b.stage||0)<3:String(b.stage||0)===f).length;c.setAttribute("aria-pressed",f===bF);c.textContent=`${f==="open"?"Aktywne":BST[+f][0]} (${n})`});
-  $("#bList").innerHTML=L.length?L.map(([id,b])=>{const st=b.stage||0,nx=BST[st+1];const ref=b.ref&&parts.get(b.ref);
-    return `<div class="bit st${st}" data-id="${esc(id)}"><div class="btop"><b>${esc(b.name)}</b>${b.qty?`<span class="bqty">${esc(b.qty)} szt.</span>`:""}</div>
+  $("#bList").innerHTML=L.length?L.map(([id,b])=>{const st=b.stage||0,nx=BST[st+1],ref=b.ref&&parts.get(b.ref),x=bPrice(b),o=bOpen.has(id),nl=linkList(b).length;
+    return `<div class="bit st${st}" data-id="${esc(id)}"><button class="brow" data-bt="${esc(id)}" aria-expanded="${o}"><b>${esc(b.name)}</b><span class="bmeta">${b.qty?`<span class="bqty">${esc(b.qty)} szt.</span>`:""}${nl?`<span class="lcnt">linki: ${nl}</span>`:""}${x.a||x.b?`<span class="pr${x.real?"":" est"}">${x.real?zl(x.real):"≈ "+rng(x.a,x.b)}</span>`:""}</span></button>
     ${b.no?`<div class="bno"><code>${esc(b.no)}</code><button class="bcp" data-cp="${esc(id)}">Kopiuj</button></div>`:""}
-    ${b.note?`<div class="bref">${esc(b.note)}</div>`:""}${ref?`<div class="bref">Do pozycji: <button data-go="${esc(b.ref)}">${esc(ref.name)}</button></div>`:""}
-    <div class="bact"><button class="bst" style="--c:${BST[st][1]}" data-st="${esc(id)}" ${nx?"":"disabled"}>${esc(BST[st][0])}${nx?`<small>→ ${esc(nx[0])}</small>`:""}</button>${st===3?`<button class="btn del" data-bdel="${esc(id)}">Usuń z listy</button>`:""}</div></div>`}).join(""):`<div class="empty">${all.length?"Nic w tym widoku.":"Lista jest pusta. Dodaj część przyciskiem wyżej albo z pozycji w zakładce Prace."}</div>`}
+    ${b.note&&!o?`<div class="bref">${esc(b.note)}</div>`:""}${ref&&!o?`<div class="bref">Do pracy: <button data-go="${esc(b.ref)}">${esc(ref.name)}</button></div>`:""}
+    <div class="bact"><button class="bst" style="--c:${BST[st][1]}" data-st="${esc(id)}" ${nx?"":"disabled"}>${esc(BST[st][0])}${nx?`<small>→ ${esc(nx[0])}</small>`:""}</button>${st===3&&!o?`<button class="btn del" data-bdel="${esc(id)}">Usuń z listy</button>`:""}</div>
+    ${o?bDetail(id,b):""}</div>`}).join(""):`<div class="empty">${all.length?"Nic w tym widoku.":"Lista jest pusta. Dodaj część przyciskiem wyżej albo z pracy w zakładce Prace."}</div>`}
+function bDetail(id,b){const works=[...parts.entries()].sort((a,c)=>(a[1].order??999)-(c[1].order??999));
+  return `<div class="det bdet" data-bid="${esc(id)}"><div class="grid">
+    <label>Nazwa<input data-b="name" value="${esc(b.name)}"></label><label>Numer części<input data-b="no" value="${esc(b.no)}" autocomplete="off"></label>
+    <label>Ilość<input data-b="qty" value="${esc(b.qty)}"></label>
+    <label>Etap<select data-b="stage">${BST.map(([n],i)=>`<option value="${i}"${i===(b.stage||0)?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    <label>Szacunek od (zł)<input data-b="estMin" inputmode="decimal" value="${esc(b.estMin)}"></label><label>Szacunek do (zł)<input data-b="estMax" inputmode="decimal" value="${esc(b.estMax)}"></label>
+    <label>Ile kosztowało – zapłacone (zł)<input data-b="price" inputmode="decimal" value="${esc(b.price)}"></label><label>Sklep / gdzie kupione<input data-b="shop" value="${esc(b.shop)}"></label>
+    <label>Do pracy<select data-b="ref"><option value="">– bez przypisania –</option>${works.map(([wid,w])=>`<option value="${esc(wid)}"${wid===b.ref?" selected":""}>${esc(w.name)}</option>`).join("")}</select></label></div>
+    ${b.estSrc?`<p class="est">Skąd szacunek: ${esc(b.estSrc)}</p>`:""}
+    <label>Uwagi<textarea data-b="note" rows="2">${esc(b.note)}</textarea></label>
+    <div class="box"><h3>Linki do ofert</h3>${linksHtml(b)}<label>Wklej linki, każdy w nowej linii<textarea data-b="links" rows="3" inputmode="url" placeholder="https://allegro.pl/...">${esc(b.links)}</textarea></label></div>
+    ${b.ord||b.rec||b.fit?`<p class="est">${b.ord?"Zamówione: "+esc(b.ord)+" ":""}${b.rec?"· Odebrane: "+esc(b.rec)+" ":""}${b.fit?"· Zamontowane: "+esc(b.fit):""}</p>`:""}
+    <div class="acts"><button class="btn pri" data-bsave="${esc(id)}">Zapisz</button><button class="btn del" data-bdel="${esc(id)}">Usuń</button><span class="ok" role="status"></span></div></div>`}
 async function buySave(id,v){await rpc("bmw_save_priv",{p_pin:PIN,p_id:id,p_data:v});priv.set(id,v);buyRender()}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.append(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}x.remove();return ok}}
 $("#bChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;bF=c.dataset.b;bKeep.clear();buyRender()});
 $("#bList").addEventListener("click",async e=>{
+  const bt=e.target.closest("[data-bt]");if(bt){const id=bt.dataset.bt;bOpen.has(id)?bOpen.delete(id):bOpen.add(id);bKeep.add(id);buyRender();return}
+  const bs=e.target.closest("[data-bsave]");if(bs){const id=bs.dataset.bsave,box=bs.closest(".bdet"),ok=box.querySelector(".ok"),v={...(priv.get(id)||{})};
+    box.querySelectorAll("[data-b]").forEach(i=>v[i.dataset.b]=i.dataset.b==="stage"?+i.value:i.value.trim());bs.disabled=true;ok.textContent="Zapisuję…";
+    try{bKeep.add(id);document.activeElement?.blur?.();await buySave(id,v);toast("Zapisane");render()}catch(err){ok.textContent="Nie zapisano: "+err.message;bs.disabled=false}return}
   const cp=e.target.closest("[data-cp]");if(cp){const b=priv.get(cp.dataset.cp)||{};const t=String(b.no||"").replace(/(\d)\s+(?=\d)/g,"$1");toast(await copyTxt(t)?"Skopiowano: "+t:"Nie udało się skopiować");return}
   const go=e.target.closest("[data-go]");if(go){const id=go.dataset.go;filter="all";zone="";syncChips();showView("list");open.add(id);render();const el=$(`.row[data-t="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
   const sb=e.target.closest("[data-st]");if(sb){const id=sb.dataset.st,b={...(priv.get(id)||{})},st=b.stage||0;if(st>=3)return;sb.disabled=true;
@@ -477,46 +499,53 @@ function meter(){
   const all=[...parts.entries()],done=all.filter(([,p])=>isDone(p)).length,ndue=all.filter(([,p])=>due(p)?.st==="due").length;
   $("#barI").style.width=(all.length?Math.round(done/all.length*100):0)+"%";$("#barL").textContent=`Zrobione ${done} z ${all.length} pozycji`+(role==="owner"?` · po terminie: ${ndue}`:"");
   if(role!=="owner"){$("#meter").innerHTML=`<div><b>${all.length-done}</b><span>pozycji do zrobienia</span></div><div><b>${all.filter(([,p])=>p.by==="mech").length}</b><span>dodane przez mechanika</span></div>`;return}
-  let mn=0,mx=0,sp=0,lab=0,left=0;
-  for(const [id,p] of all){const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice),a=num(v.estMin),b=num(v.estMax)||a;sp+=real;lab+=num(v.labor);mn+=a;mx+=b;if(!real&&!isDone(p))left+=(a+b)/2}
-  $("#meter").innerHTML=`<div><b>${Math.round(mn).toLocaleString("pl-PL")}–${zl(mx)}</b><span>szacunek części</span></div><div><b>${zl(sp)}</b><span>wydane na części</span></div><div><b>${zl(lab)}</b><span>robocizna</span></div><div><b>${zl(sp+lab)}</b><span>razem wydane</span></div><div><b>≈ ${zl(left)}</b><span>zostało wg szacunku</span></div>`;
+  let mn=0,mx=0,sp=0,lab=0,lmn=0,lmx=0,left=0;
+  for(const [,b] of buys()){const r=num(b.price),a=num(b.estMin),c=num(b.estMax)||a;mn+=a;mx+=c;sp+=r;if(!r&&(b.stage||0)<1)left+=(a+c)/2}
+  for(const [id,p] of all){const v=priv.get(id)||{},a=num(v.laborMin),c=num(v.laborMax)||a;sp+=num(p.mechPrice);lab+=num(v.labor);lmn+=a;lmx+=c;if(!num(v.labor)&&!isDone(p))left+=(a+c)/2}
+  $("#meter").innerHTML=`<div><b>${rng(mn,mx)}</b><span>szacunek części</span></div><div><b>${rng(lmn,lmx)}</b><span>szacunek usług i robocizny</span></div><div><b>${zl(sp)}</b><span>wydane na części</span></div><div><b>${zl(lab)}</b><span>robocizna zapłacona</span></div><div><b>${zl(sp+lab)}</b><span>razem wydane</span></div><div><b>≈ ${zl(left)}</b><span>zostało do wydania wg szacunku</span></div>`;
 }
 const stPill=s=>`<span class="st" style="background:${STAT[s]||"#ddd"}">${esc(s||"–")}</span>`;
-function rowPrice(id,p){if(role!=="owner")return "";const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice);if(real)return `<span class="pr">${zl(real+num(v.labor))}</span>`;if(num(v.estMin))return `<span class="pr est">≈ ${esc(v.estMin)}${v.estMax?"–"+esc(v.estMax):""} zł</span>`;return ""}
+function rowPrice(id,p){if(role!=="owner")return "";const v=priv.get(id)||{};let a=num(v.labor)||num(v.laborMin),c=num(v.labor)||num(v.laborMax)||num(v.laborMin),paid=num(v.labor);
+  for(const [,b] of usedOf(id)){const x=bPrice(b);a+=x.a;c+=x.b;paid+=x.real}
+  if(!a&&!c)return "";return `<span class="pr${paid?"":" est"}">${a===c?zl(a):"≈ "+rng(a,c)}</span>`}
 const opts=(list,cur)=>list.map(s=>`<option${s===cur?" selected":""}>${esc(s)}</option>`).join("");
 const zopts=cur=>Object.entries(ZONES).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${esc(v)}</option>`).join("");
 function linkList(p){return String(p.links||"").split(/\s+/).map(x=>x.trim()).filter(x=>/^https?:\/\/[^\s"<>]+$/i.test(x))}
 function linksHtml(p){const L=linkList(p);if(!L.length)return "";return `<div class="plinks">${L.map((u,i)=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,"")}catch(e){}return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${i+1}. ${esc(h)}</a>`}).join("")}</div>`}
+function nextInfo(p){const ik=num(p.intKm),im=num(p.intMon);if(!ik&&!im)return "";
+  if(p.status!=="Zrobione")return `Interwał: ${ik?"co "+ik.toLocaleString("pl-PL")+" km":""}${ik&&im?" / ":""}${im?"co "+im+" mies.":""}. Następny termin policzy się, gdy status będzie „Zrobione” i wpiszesz przebieg albo datę.`;
+  const d=due(p);return d?"Następna: "+d.why.replace(/^następna /,""):"Wpisz przebieg albo datę wykonania, żeby policzyć następny termin."}
+function usedOf(id){return buys().filter(([,b])=>b.ref===id)}
+function bPrice(b){const r=num(b.price);if(r)return {real:r,a:r,b:r};const a=num(b.estMin),c=num(b.estMax)||a;return {real:0,a,b:c}}
+function rng(a,b){return a===b?zl(a):Math.round(a).toLocaleString("pl-PL")+"–"+zl(b)}
 function detail(id,p){
-  const v=priv.get(id)||{},own=role==="owner",d=due(p);
+  const v=priv.get(id)||{},own=role==="owner",hasInt=num(p.intKm)||num(p.intMon),used=own?usedOf(id):[];
+  let pa=0,pb=0;for(const [,b] of used){const x=bPrice(b);pa+=x.a;pb+=x.b}
   return `<div class="det" data-id="${esc(id)}">
   <div class="grid">
     ${own?`<label>Nazwa<input data-f="name" value="${esc(p.name)}"></label><label>Kategoria<select data-f="cat">${opts(CATS,p.cat)}</select></label>`:""}
     <label>Status<select data-f="status">${opts(STATS,p.status)}</select></label>
-    <label>Numer części<input data-f="partNo" value="${esc(p.partNo)}"></label>
-    <label>Przebieg przy wymianie (km)<input data-f="km" inputmode="numeric" value="${esc(p.km)}"></label>
-    <label>Kiedy (np. 2026-12-20 albo „ok. 2024”)<input data-f="when" value="${esc(p.when)}"></label>
+    ${own?`<label>Robocizna zapłacona (zł)<input data-v="labor" inputmode="decimal" value="${esc(v.labor)}"></label>`:""}
+  </div>
+  ${own&&(v.laborMin||v.laborMax)?`<p class="est">Szacunek robocizny / usługi: ${esc(v.laborMin||"0")}${v.laborMax?"–"+esc(v.laborMax):""} zł${v.estSrc?" · "+esc(v.estSrc):""}</p>`:""}
+  ${own?`<div class="box"><h3>Części do tej pracy</h3>${used.length?`<div class="used">${used.map(([bid,b])=>{const x=bPrice(b);return `<button class="urow" data-bopen="${esc(bid)}"><span><b>${esc(b.name)}</b>${b.no?`<small>${esc(b.no)}</small>`:""}</span><span class="uright"><span class="bpill" style="--c:${BST[b.stage||0][1]}">${esc(BST[b.stage||0][0])}</span>${x.a||x.b?`<small>${x.real?zl(x.real):"≈ "+rng(x.a,x.b)}</small>`:""}</span></button>`}).join("")}</div><p class="est">Części razem: ${pa||pb?(pa===pb?zl(pa):"≈ "+rng(pa,pb)):"brak cen"}</p>`:`<p class="est">Brak przypisanych części.</p>`}<button class="btn" data-a="buy">+ Dodaj część do tej pracy</button></div>`:""}
+  <div class="box"><h3>Wykonanie</h3><div class="grid">
+    <label>Przy jakim przebiegu (km)<input data-f="km" inputmode="numeric" value="${esc(p.km)}"></label>
+    <label>Kiedy (np. 2026-12-20)<input data-f="when" value="${esc(p.when)}"></label></div>
+    ${hasInt?`<div class="grid"><label>Następna co ile km<input data-f="intKm" inputmode="numeric" value="${esc(p.intKm)}"></label><label>albo co ile miesięcy<input data-f="intMon" inputmode="numeric" value="${esc(p.intMon)}"></label></div><p class="est">${esc(nextInfo(p))}${p.intSrc?" · Źródło: "+esc(p.intSrc):""}</p>`:""}</div>
+  <label>Uwagi do pracy (widzi mechanik)<textarea data-f="note">${esc(p.note)}</textarea></label>
+  ${p.mechNote?`<label>Notatka mechanika<textarea data-f="mechNote">${esc(p.mechNote)}</textarea></label>`:""}
+  <details class="more"><summary>Więcej pól</summary><div class="grid">
+    <label>Numery części (widzi mechanik)<input data-f="partNo" value="${esc(p.partNo)}"></label>
     <label>Kto zrobił<input data-f="doneBy" value="${esc(p.doneBy)}"></label>
     <label>Cena, jeśli kupił mechanik (zł)<input data-f="mechPrice" inputmode="decimal" value="${esc(p.mechPrice)}"></label>
-  </div>
-  <div class="box"><h3>Interwał wymiany</h3><div class="grid">
-    <label>Co ile km<input data-f="intKm" inputmode="numeric" value="${esc(p.intKm)}"></label>
-    <label>Co ile miesięcy<input data-f="intMon" inputmode="numeric" value="${esc(p.intMon)}"></label>
-    <label>Miejsce na aucie<select data-f="zone">${zopts(zoneOf(p))}</select></label></div>
-    <p class="est">${d?esc(d.why):"Przypomnienie liczy się od przebiegu i daty ostatniej wymiany, gdy status to „Zrobione”."}${p.intSrc?" · "+esc(p.intSrc):""}</p></div>
-  <div class="box"><h3>Linki do ofert</h3>${linksHtml(p)}<label>Wklej linki, każdy w nowej linii<textarea data-f="links" rows="3" inputmode="url" placeholder="https://allegro.pl/...">${esc(p.links)}</textarea></label></div>
-  <label>Uwagi do pracy (widzi mechanik)<textarea data-f="note">${esc(p.note)}</textarea></label>
-  <label>Notatka mechanika<textarea data-f="mechNote">${esc(p.mechNote)}</textarea></label>
-  ${own?`<div class="box"><h3>Ceny i kosztorys (tylko Ty)</h3><div class="grid">
-    <label>Szacunek od (zł)<input data-v="estMin" inputmode="decimal" value="${esc(v.estMin)}"></label>
-    <label>Szacunek do (zł)<input data-v="estMax" inputmode="decimal" value="${esc(v.estMax)}"></label>
-    <label>Cena części zapłacona (zł)<input data-v="price" inputmode="decimal" value="${esc(v.price)}"></label>
-    <label>Robocizna (zł)<input data-v="labor" inputmode="decimal" value="${esc(v.labor)}"></label>
-    <label>Sklep / gdzie kupione<input data-v="shop" value="${esc(v.shop)}"></label></div>
-    <p class="est">${v.estSrc?"Skąd szacunek: "+esc(v.estSrc):""}</p>
-    <label>Notatka prywatna<textarea data-v="ownerNote">${esc(v.ownerNote)}</textarea></label></div>`:""}
+    <label>Miejsce na aucie<select data-f="zone">${zopts(zoneOf(p))}</select></label>
+    ${hasInt?"":`<label>Dodaj interwał: co ile km<input data-f="intKm" inputmode="numeric" value=""></label><label>albo co ile miesięcy<input data-f="intMon" inputmode="numeric" value=""></label>`}
+    ${own?`<label>Robocizna szacunek od (zł)<input data-v="laborMin" inputmode="decimal" value="${esc(v.laborMin)}"></label><label>Robocizna szacunek do (zł)<input data-v="laborMax" inputmode="decimal" value="${esc(v.laborMax)}"></label>`:""}
+    </div>${p.mechNote?"":`<label>Notatka mechanika<textarea data-f="mechNote"></textarea></label>`}
+    ${p.links?`${linksHtml(p)}<label>Linki<textarea data-f="links" rows="2">${esc(p.links)}</textarea></label>`:""}</details>
   <p class="est">${p.by==="mech"?"Dodał mechanik. ":""}${p.upd?"Ostatnia zmiana: "+esc(p.upd):""}</p>
-  <div class="acts"><button class="btn pri" data-a="save">Zapisz</button>${own?`<button class="btn" data-a="buy">+ Do części do kupienia</button><button class="btn del" data-a="del">Usuń</button>`:""}<span class="ok" role="status"></span></div></div>`;
+  <div class="acts"><button class="btn pri" data-a="save">Zapisz</button>${own?`<button class="btn del" data-a="del">Usuń</button>`:""}<span class="ok" role="status"></span></div></div>`;
 }
 function render(){
   if(!role||DRAG)return;meter();paintCar();
@@ -546,6 +575,7 @@ $("#list").addEventListener("click",async e=>{
     const prev={status:p.status||"Do zrobienia",when:p.when||"",km:p.km||"",doneBy:p.doneBy||"",upd:new Date().toLocaleString("pl-PL")+" (mechanik, cofnięte)"};
     mb.disabled=true;try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:d});keep.add(id);parts.set(id,{...p,...d});render();
       toast(`Zapisano: ${st}`,async()=>{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:prev});parts.set(id,{...parts.get(id),...prev});render();load()});load()}catch(err){toast("Nie zapisano: "+err.message);mb.disabled=false}return}
+  const bo=e.target.closest("[data-bopen]");if(bo){bOpen.add(bo.dataset.bopen);showView("buy");bF="open";bKeep.add(bo.dataset.bopen);buyRender();const el=$(`.bit[data-id="${CSS.escape(bo.dataset.bopen)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
   const t=e.target.closest(".row");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);pend=false;render();return}
   const b=e.target.closest("[data-a]");if(!b)return;const box=b.closest(".det"),id=box.dataset.id,ok=box.querySelector(".ok");
   if(b.dataset.a==="buy"){const p=parts.get(id)||{};showView("buy");buyForm({name:p.name,no:p.partNo,ref:id});$("#vBuy").scrollIntoView({behavior:"smooth"});return}
