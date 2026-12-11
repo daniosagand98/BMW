@@ -76,7 +76,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .meter b{display:block;font:700 clamp(22px,4vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .meter span{font-size:13px;color:#c3c9ce}
 .bar{height:8px;border-radius:9px;background:#4a5157;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
-.barl{font-size:13px;color:#c3c9ce;margin-top:6px}
+.vin{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#fff;user-select:all}.barl{font-size:13px;color:#c3c9ce;margin-top:6px}
 </style>
 <div id="app" class="hide">
 <header>
@@ -84,7 +84,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <div class="top">
       <div>
         <h1>Remont BMW E90 320d</h1>
-        <p class="sub">M47N2 150 KM · 10/2005 · bez DPF · lakier A22 · przebieg <span id="km">–</span></p>
+        <p class="sub">M47N2 150 KM · 10/2005 · bez DPF · lakier A22 · VIN (7 ost.) <b class="vin">VA23152</b> · przebieg <span id="km">–</span></p>
       </div>
       <div class="who"><span class="tag" id="roleTag"></span><button class="hbtn" id="setBtn">Ustawienia</button><button class="hbtn" id="outBtn">Wyloguj</button></div>
     </div>
@@ -253,7 +253,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.4 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.5 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
