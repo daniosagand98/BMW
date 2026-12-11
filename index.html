@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Remont BMW E90 320d</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rzeczowa karta warsztatowa, krótko i konkretnie
+   IDEA: karta zlecenia naprawy przypięta do auta, pieczątki statusów
+   PICTURE: sedan w grafitowym metaliku z bocznego rzutu, punkty serwisowe świecą na czerwono po terminie
+   COLOUR and TYPE: grafit A22, biel papieru, sygnałowa czerwień; Barlow Condensed + Barlow
+   LAYOUT: jedna kolumna do 980px, auto na górze, zakładki, rozwijane wiersze */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161a);--card:light-dark(#ffffff,#1d2024);--ink:light-dark(#1b1e21,#eceef0);--mut:light-dark(#5d646b,#9aa2aa);--line:light-dark(#dfe2e5,#2e3237);--gr:#2b2f33;--acc:#d9381e;--amb:#e8962e;--soft:light-dark(#f3f4f5,#1a1d21)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{min-height:100vh;display:grid;place-items:center;background:var(--gr);color:#f2f3f4;padding:24px 16px}
+.lk{width:min(360px,100%);text-align:center}.lk h1{font-size:40px;margin:0 0 4px}.lk p{margin:0 0 22px;color:#b9c0c6}
+.dots{display:flex;gap:14px;justify-content:center;margin:0 0 22px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #b9c0c6}.dots i.on{background:#fff;border-color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pad button{height:64px;border-radius:14px;border:1px solid #4a5157;background:#3a4046;color:#fff;font:600 26px "Barlow Condensed",sans-serif}
+.pad button:active{background:#4c535a}.pad .ghost{background:transparent;border-color:transparent;font-size:17px}
+#lkMsg{min-height:24px;margin-top:16px;color:#ffb4a6}.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.rem{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;color:#c3c9ce;font-size:14px}.rem input{width:20px;height:20px}
+</style>
+<section id="lock" aria-label="Logowanie">
+  <div class="lk" id="lkBox">
+    <h1>BMW E90 320d</h1>
+    <p>Karta remontu. Wpisz swój PIN.</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad">
+      <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button class="ghost" data-k="c">Wyczyść</button><button>0</button><button class="ghost" data-k="b" aria-label="Usuń cyfrę">⌫</button>
+    </div>
+    <label class="rem"><input type="checkbox" id="remember"> Zapamiętaj na tym telefonie</label>
+    <div id="lkMsg" role="status"></div>
+  </div>
+</section>
+
+<style>
+#app header{background:var(--gr);color:#f2f3f4;padding:22px max(4vw,16px) 22px}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;justify-content:space-between}
+.top h1{font-size:clamp(32px,6vw,48px);margin:0}.sub{color:#b9c0c6;margin:4px 0 0}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#454c53;color:#fff;white-space:nowrap}
+.hbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #59616a;background:transparent;color:#fff}
+.kmf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.kmf input{min-height:44px;width:150px;border-radius:10px;border:1px solid #59616a;background:#3a4046;color:#fff;padding:0 12px;font-size:16px}
+.kmf span{color:#c3c9ce;font-size:14px}
+.stage{margin-top:14px;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#4a5056 0%,#30353a 55%,#25292d 100%);overflow:hidden}
+.stage svg{width:100%;height:auto;display:block}
+.mk{cursor:pointer}.mk .ring{fill:none;stroke-width:3;opacity:0}
+.mk.due .ring{stroke:#ff5a3c;animation:pl 1.6s infinite}
+@keyframes pl{0%{opacity:.9;r:15}100%{opacity:0;r:30}}
+.mk:hover .dot,.mk:focus .dot{stroke-width:4}
+.zl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zb{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid #59616a;background:#383e44;color:#fff;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.zb i{width:10px;height:10px;border-radius:50%;background:#8b939b}.zb.due i{background:var(--acc)}.zb.open i{background:var(--amb)}
+.zb[aria-pressed=true]{background:#fff;color:#1b1e21}
+.leg{font-size:13px;color:#c3c9ce;margin-top:6px}
+.meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.meter div{background:#383e44;border-radius:12px;padding:12px 14px}
+.meter b{display:block;font:700 clamp(22px,4vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.meter span{font-size:13px;color:#c3c9ce}
+.bar{height:8px;border-radius:9px;background:#4a5157;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
+.barl{font-size:13px;color:#c3c9ce;margin-top:6px}
+</style>
+<div id="app" class="hide">
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Remont BMW E90 320d</h1>
+        <p class="sub">M47N2 150 KM · 10/2005 · bez DPF · lakier A22 · przebieg <span id="km">–</span></p>
+      </div>
+      <div class="who"><span class="tag" id="roleTag"></span><button class="hbtn" id="setBtn">Ustawienia</button><button class="hbtn" id="outBtn">Wyloguj</button></div>
+    </div>
+    <form class="kmf" id="kmF"><input id="kmIn" inputmode="numeric" placeholder="np. 501200" aria-label="Aktualny przebieg"><button class="hbtn">Zapisz przebieg</button><span id="kmMsg">Wpisuj przebieg co jakiś czas, żeby przypomnienia działały.</span></form>
+    <div class="stage">
+      <svg viewBox="0 0 900 330" role="img" aria-label="Sedan w kolorze A22 z punktami serwisowymi. Kliknij punkt, żeby zobaczyć części.">
+        <defs>
+          <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8d949b"/><stop offset=".28" stop-color="#5e656b"/><stop offset=".55" stop-color="#3f454a"/><stop offset=".8" stop-color="#2c3034"/><stop offset="1" stop-color="#1e2124"/>
+          </linearGradient>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9fb2c2"/><stop offset=".35" stop-color="#3d4b57"/><stop offset="1" stop-color="#14191e"/>
+          </linearGradient>
+          <radialGradient id="rim" cx=".45" cy=".4" r=".7">
+            <stop offset="0" stop-color="#e6e9ec"/><stop offset=".6" stop-color="#9aa1a8"/><stop offset="1" stop-color="#5a6066"/>
+          </radialGradient>
+          <radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <g id="wheel">
+            <circle r="57" fill="#141619"/><circle r="55" fill="none" stroke="#2a2d31" stroke-width="4"/>
+            <circle r="41" fill="#3b4046"/>
+            <circle r="31" fill="#7b8187" stroke="#5c6167" stroke-width="3"/>
+            <g fill="url(#rim)" stroke="#4d5359" stroke-width="1">
+              <path id="spk" d="M-5 -10 L-9 -40 Q0 -43 9 -40 L5 -10 Z"/>
+              <use href="#spk" transform="rotate(72)"/><use href="#spk" transform="rotate(144)"/><use href="#spk" transform="rotate(216)"/><use href="#spk" transform="rotate(288)"/>
+            </g>
+            <circle r="41" fill="none" stroke="url(#rim)" stroke-width="5"/>
+            <circle r="12" fill="url(#rim)" stroke="#4d5359"/><circle r="4" fill="#2d3135"/>
+          </g>
+        </defs>
+        <ellipse cx="450" cy="300" rx="400" ry="22" fill="url(#shadow)"/>
+        <path d="M188 256 A65 65 0 0 1 318 256 Z M640 256 A65 65 0 0 1 770 256 Z" fill="#0f1113"/>
+        <path id="body" fill="url(#paint)" d="M58 236 C56 212 66 196 92 189 L176 172 C210 165 238 162 266 158 L320 110 C346 88 372 76 402 73 L566 72 C602 74 630 88 656 110 L708 156 C748 161 792 168 820 181 C838 189 846 205 844 226 L842 245 C842 252 836 257 828 257 L772 257 A67 67 0 0 0 638 257 L320 257 A67 67 0 0 0 186 257 L80 257 C66 257 58 250 58 236 Z"/>
+        <path d="M60 232 C70 214 120 200 240 192 C400 184 640 184 842 200 L843 214 C640 198 400 198 240 206 C130 212 76 222 60 240 Z" fill="url(#sheen)"/>
+        <path d="M96 196 C300 180 620 178 832 188" fill="none" stroke="#c9ced3" stroke-opacity=".35" stroke-width="2"/>
+        <path d="M300 160 L338 118 C358 97 380 86 404 84 L480 83 L480 160 Z" fill="url(#glass)"/>
+        <path d="M492 83 L560 83 C590 85 614 98 636 116 L666 156 L492 160 Z" fill="url(#glass)"/>
+        <path d="M480 83 L492 83 L492 160 L480 160 Z" fill="#16191c"/>
+        <path d="M300 160 L338 118 C358 97 380 86 404 84 L560 83 C590 85 614 98 636 116 L666 156" fill="none" stroke="#1b1e21" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M336 96 C380 78 520 74 610 84" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
+        <path d="M334 166 L326 246 M486 164 L486 248 M632 160 L646 230" fill="none" stroke="#1a1d20" stroke-width="2"/>
+        <rect x="440" y="182" width="26" height="6" rx="3" fill="#2a2e32" stroke="#7b8187" stroke-width="1"/>
+        <rect x="596" y="182" width="26" height="6" rx="3" fill="#2a2e32" stroke="#7b8187" stroke-width="1"/>
+        <path d="M318 160 C322 148 338 144 350 148 L350 162 C340 166 326 166 318 160 Z" fill="#3f454a" stroke="#1a1d20"/>
+        <path d="M66 206 C82 196 112 190 146 186 L140 203 C114 207 88 212 66 216 Z" fill="#e9eef2" stroke="#1a1d20"/>
+        <path d="M74 207 C92 200 116 196 138 193" stroke="#ffffff" stroke-width="3" fill="none" stroke-opacity=".8"/>
+        <path d="M60 232 L100 230 L102 244 L62 246 Z" fill="#1c1f22"/>
+        <path d="M800 178 C818 182 832 190 838 202 L812 204 C806 195 800 188 792 183 Z" fill="#a8241c" stroke="#1a1d20"/>
+        <path d="M330 248 L630 248 L634 257 L322 257 Z" fill="#1c1f22"/>
+        <use href="#wheel" x="253" y="257"/>
+        <use href="#wheel" x="705" y="257"/>
+        <g id="mks"></g>
+      </svg>
+    </div>
+    <div class="zl" id="zl"></div>
+    <div class="leg">Czerwony punkt: minął termin wymiany wg przebiegu albo daty. Pomarańczowy: otwarte prace w tym remoncie. Kliknij punkt na aucie albo przycisk, żeby zobaczyć części.</div>
+    <div class="meter" id="meter"></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="barl" id="barL"></div>
+  </div>
+</header>
+
+<style>
+main{padding:20px max(4vw,16px) 40px}
+.gsearch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gsearch input{flex:1 1 240px;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card)}.gsearch select{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font:700 19px "Barlow Condensed",sans-serif;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}.tools input{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.note{font-size:14px;color:var(--mut);margin:10px 0 12px}
+.cat{font:700 22px "Barlow Condensed",sans-serif;margin:22px 0 8px;display:flex;justify-content:space-between;gap:10px}.cat small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.it{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}.it.due{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;text-align:start;padding:12px 14px;border:0;background:none;min-height:56px}
+.row .nm{font-weight:600}.row .pn{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.rt{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.pr{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;color:#1b1e21}
+.mech{font-size:12px;font-weight:600;color:var(--acc);white-space:nowrap}
+.dueT{font-size:13px;font-weight:600;color:var(--acc);display:block}.soonT{font-size:13px;font-weight:600;color:var(--amb);display:block}
+.det{border-top:1px solid var(--line);padding:14px;display:grid;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+label input,label select,label textarea{font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+.box{border-radius:10px;padding:12px;background:var(--soft)}.box h3{margin:0 0 8px;font-size:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}.btn.del{color:var(--acc);border-color:var(--acc)}
+.ok{font-size:14px;color:#2f8a4e}.est{font-size:14px;color:var(--mut);margin:0}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.nm2{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.vok{color:#2f8a4e;font-weight:600;font-size:13px}.vtis{color:var(--mut);font-weight:600;font-size:13px}
+.nmg{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}.nmg summary{cursor:pointer;padding:14px;font:700 20px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:10px;min-height:52px;align-items:center}.nmg summary small{font:500 14px Barlow,sans-serif;color:var(--mut)}.nmg table{margin:0 0 8px}
+.mbtns{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}.mb{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--c);background:var(--card);color:var(--ink);font-weight:600;flex:1 1 140px}.mb[aria-pressed=true]{background:var(--c);color:#fff}
+.minfo{padding:0 14px 10px;font-size:14px;color:var(--mut)}.vone{color:var(--amb);font-weight:600;font-size:13px}
+a{color:inherit;text-underline-offset:3px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none}
+.links a b{display:block}.links a span{font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1e21;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.rt{justify-content:flex-start}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main>
+  <div class="wrap">
+    <div class="gsearch"><input id="gq" type="search" placeholder="Szukaj: część, numer, schemat, moment…" aria-label="Szukaj w całej karcie"><select id="gs" aria-label="Gdzie szukać"><option value="list">Części i prace</option><option value="cat">Schematy i katalog</option><option value="nm">Momenty dokręcania</option></select></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-v="list" aria-selected="true">Części i prace</button>
+      <button class="tab" role="tab" data-v="cat" aria-selected="false">Schematy i katalog</button>
+      <button class="tab" role="tab" data-v="nm" aria-selected="false">Momenty dokręcania</button>
+    </div>
+    <section id="vList">
+      <div class="tools">
+        <input id="q" type="hidden">
+        <select id="fc" aria-label="Kategoria"><option value="">Wszystkie kategorie</option></select>
+        <button class="add" id="addBtn">+ Dodaj pozycję</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filtr">
+        <button class="chip" data-f="todo" aria-pressed="true">Do zrobienia</button>
+        <button class="chip" data-f="due" aria-pressed="false">Po terminie</button>
+        <button class="chip" data-f="done" aria-pressed="false">Historia (zrobione)</button>
+        <button class="chip" data-f="all" aria-pressed="false">Wszystko</button>
+      </div>
+      <p class="note" id="note"></p>
+      <div id="newBox"></div>
+      <div id="list"></div>
+    </section>
+    <section id="vCat" class="hide">
+      <p class="note">Oficjalne schematy BMW z numerami części dla tego auta (katalog dobrany pod 320d M47N2, sedan, 10/2005). Rysunki można powiększać palcami, numery części są w tabeli pod rysunkiem.</p>
+      <div class="links" id="links"></div>
+    </section>
+    <section id="vNm" class="hide">
+      <p class="note">Momenty z danych BMW TIS dla E90 320d z silnikiem M47N2 (w TIS: M47T2 / M47TU2) i skrzynią automatyczną. „Potwierdzone 2 źródłami”: ta sama wartość jest też w niezależnym źródle (różnica do 1 Nm). „BMW TIS”: wartość z tabeli BMW dla tego auta. „TIS, sprawdź”: tabela TIS jest tu niejednoznaczna, sprawdź przed dokręceniem. „Nowe” znaczy, że śruba albo nakrętka jest jednorazowa.</p>
+      <input id="nq" type="hidden">
+      <div id="nmT"></div>
+    </section>
+  </div>
+</main>
+
+<style>
+#setDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+#setDlg .pane{background:var(--card);border-radius:14px;padding:20px;width:min(440px,100%);display:grid;gap:12px}#setDlg h2{margin:0;font-size:28px}
+</style>
+<div id="setDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="pane">
+    <h2 id="setH">Ustawienia</h2>
+    <div class="grid">
+      <label>Nowy PIN właściciela (4 cyfry)<input id="sPo" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label>Nowy PIN mechanika (4 cyfry)<input id="sPm" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    </div>
+    <p class="est" id="sMsg"></p>
+    <div class="acts"><button class="btn pri" id="sSave">Zapisz</button><button class="btn" id="sClose">Zamknij</button></div>
+  </div>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
+<footer><div class="wrap">Karta remontu v2.1 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+</div>
+
+<script>
+{
+const SB="https://tpoyenlvzzkhtjkmazao.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwb3llbmx2enpraHRqa21hemFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyOTUwNTYsImV4cCI6MjEwNjg3MTA1Nn0.G1gegWIBNgUMcLjxkoCQoPILFuwxPV8tsHPbUEVBE2g";
+async function rpc(fn,args){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error(j?.message||"Błąd połączenia");return j}
+const STAT={"Do sprawdzenia":"#f6e7a6","Do decyzji":"#f7cf9f","Do zamówienia":"#f4b4a8","Zamówione":"#b9d2f5","Kupił mechanik":"#e3c4f2","Dostarczone":"#acdfd6","Do zrobienia":"#d6cdf3","Części do zamówienia":"#f4b4a8","Sprawdzone":"#c9e7f0","Zrobione":"#b9e3c2"};
+const MSTAT=[["Zrobione","#3d9a5b"],["Sprawdzone","#2f7fa8"],["Do sprawdzenia","#c9a227"],["Do zrobienia","#7b61c9"],["Części do zamówienia","#d9381e"]];
+const STATS=Object.keys(STAT);
+const CATS=["Silnik","Skrzynia","Zawieszenie","Hamulce","Nadwozie","Wnętrze","Inne"];
+const ZONES={front:"Przód: zderzak i lampy",engine:"Silnik, turbo, wydech",glass:"Szyba",interior:"Wnętrze",rear:"Tył",gear:"Skrzynia",fa:"Zawieszenie przód",ra:"Zawieszenie tył",brakes:"Hamulce"};
+const MK=[["front",96,222],["engine",214,176],["glass",340,126],["interior",430,120],["rear",804,214],["gear",480,226],["fa",253,175],["brakes",253,257],["ra",705,175],["brakes",705,257]];
+const CAT2Z={Silnik:"engine",Skrzynia:"gear",Hamulce:"brakes",Wnętrze:"interior"};
+const RO="https://www.realoem.com/bmw/enUS/",VID="VC31-EUR-10-2005-E90-BMW-320d";
+const LINKS=[["g","11","Silnik: wszystkie schematy"],["d","11_3660","Miska oleju i bagnet"],["d","11_3314","Wał korbowy i panewki"],["d","11_3833","Korbowody i panewki"],["d","11_3318","Rozrząd: łańcuch dolny"],["d","11_3657","Rozrząd: łańcuch górny"],["d","11_3661","Dolna pokrywa rozrządu (uszczelniacz przód)"],["d","11_3307","Blok: osprzęt (uszczelniacz tył)"],["d","11_3667","Turbosprężarka i przewody oleju"],["d","11_3329","Kolektor wydechowy"],["d","11_3327","Kolektor ssący z klapkami"],["d","11_3668","Pokrywa zaworów i odma"],["d","11_3322","Filtr oleju i chłodnica oleju"],["d","11_3324","Pompa wody i termostat"],["d","11_3662","Pasek osprzętu, napinacz, rolka"],["d","12_1166","Świece żarowe i sterownik"],["d","13_1115","Filtr paliwa"],["d","13_1144","Filtr powietrza"],["d","64_1428","Filtr kabinowy"],["d","22_0103","Poduszki silnika"],["d","22_0104","Poduszki skrzyni"],["g","24","Skrzynia automatyczna"],["g","31","Oś przednia"],["g","33","Oś tylna i wózek"],["g","34","Hamulce"],["d","51_5644","Szyby"],["g","51","Nadwozie i zderzaki"]];
+const TIS="https://workshop-manuals.com/bmw/3_series_e90/320d_m47t2_sal/4_tightening_torques/";
+const NMG=[["Silnik: blok, wał, korbowody", [["Śruby łożysk głównych", "M10x80 12.9", "22–23 Nm + 90°", "Nowe śruby, lekko naoliwione. TIS podaje 23 Nm (blok) i 22 Nm (wał i łożyska)", "ok", "11__engine_(m47t2)/21__crankshaft_with_bearing/1_azd__engine_block/"], ["Śruby korbowodów", "M9x47", "5 Nm → 20 Nm → +70°", "Nowe śruby, umyte i naoliwione", "ok", "11__engine_(m47t2)/24__connecting_rod_with_bearing/3_azd__connecting_rods_and_bearings/"], ["Tarcza zabierakowa do wału (automat)", "M12x1,5", "121 Nm", "Nowe śruby. Przy manualu 120 Nm", "tis", "11__engine_(m47t2)/22__flywheel/1_azd__flywheel/"], ["Korek spustowy płynu w bloku", "M14x1,5", "25 Nm", "Nowy pierścień", "tis", "11__engine_(m47t2)/21__crankshaft_with_bearing/1_azd__engine_block/"], ["Szyny prowadzące łańcucha do bloku", "M14", "20 Nm", "", "tis", "11__engine_(m47t2)/21__crankshaft_with_bearing/1_azd__engine_block/"], ["Koło pasowe / tłumik drgań do piasty", "M8", "22 Nm", "Wiersz TIS „pozostałe silniki”", "x", "11__engine_(m47t2)/23__vibration_damper/1_azd__vibration_damper/"], ["Pokrywa przednia i tylna do bloku", "M6 / M8", "10 Nm / 22 Nm", "Tabela bez kodu silnika", "x", "11__engine_(m47t2)/14__housing_cover/1_azd__case_covers/"]]], ["Silnik: głowica i rozrząd", [["Śruby głowicy", "M10x125", "80 Nm → poluzować o min. 180° → 50 Nm → +90° → +90°", "Nowe śruby. Dokręcać od środka po przekątnej na zewnątrz, luzować od zewnątrz do środka", "tis", "11__engine_(m47t2)/12__cylinder_head_with_cover/2_azd__cylinder_head_with_cover/"], ["Pokrywa zaworów", "M6 / M7", "10 Nm / 15 Nm", "", "tis", "11__engine_(m47t2)/12__cylinder_head_with_cover/1_azd__cylinder_head_with_cover/"], ["Obudowa rozrządu do głowicy", "M7 / M8", "15 Nm / 20 Nm", "", "tis", "11__engine_(m47t2)/12__cylinder_head_with_cover/1_azd__cylinder_head_with_cover/"], ["Korek kanału oleju w głowicy", "M12x1,5", "20 Nm", "Śruba mikrokapsułkowana", "tis", "11__engine_(m47t2)/12__cylinder_head_with_cover/1_azd__cylinder_head_with_cover/"], ["Zaślepka HVCA", "M14x1,5", "30 Nm", "Nowa", "tis", "11__engine_(m47t2)/12__cylinder_head_with_cover/2_azd__cylinder_head_with_cover/"], ["Koło łańcucha do wałka rozrządu", "M12x1,5", "20 Nm + 50°", "Nowe śruby. Wiersz TIS dla M47TU", "x", "11__engine_(m47t2)/31__camshaft/1_azd__camshaft/"], ["Pokrywa rozrządu (górna i dolna)", "M6 / M7 / M8 / M10", "10 / 15 / 22 / 47 Nm", "Tabela bez kodu silnika", "x", "11__engine_(m47t2)/14__housing_cover/1_azd__case_covers/"], ["Korki w pokrywie rozrządu", "M30x1 / M40x1,5", "70 Nm / 30 Nm", "Wiersze TIS dla M47TU", "x", "11__engine_(m47t2)/14__housing_cover/1_azd__case_covers/"]]], ["Silnik: smarowanie", [["Korek spustowy oleju", "M12x1,5", "25 Nm", "Nowa podkładka", "ok", "11__engine_(m47t2)/13__oil_sump/1_azd__oil_pan/"], ["Pokrywa filtra oleju (zakręcana)", "", "25 Nm", "", "tis", "11__engine_(m47t2)/42__oil_filter_and_lines/1_azd__oil_filter_and_pipes/"], ["Obudowa filtra oleju i przewody do bloku", "M8 / M20x1,5", "22 Nm / 40 Nm", "", "tis", "11__engine_(m47t2)/42__oil_filter_and_lines/1_azd__oil_filter_and_pipes/"], ["Pompa oleju do obudowy wałków wyrównoważających", "M6 10.9 / M7 10.9", "14 Nm / 25 Nm", "Wiersz TIS dla M47TU", "x", "11__engine_(m47t2)/41__oil_pump_with_filter_and_drive/1_azd__oil_pump_with_strainer_and_drive/"]]], ["Silnik: turbo, dolot, wydech", [["Turbo do kolektora wydechowego", "M10", "50 Nm", "Śruba dwunastokątna", "tis", "11__engine_(m47t2)/65__supercharger_with_control/2_azd__turbocharger_and_control/"], ["Śruba drążona przewodu oleju do turbo", "", "25 Nm", "Nowe podkładki miedziane", "tis", "11__engine_(m47t2)/65__supercharger_with_control/3_azd__turbocharger_and_control/"], ["Zbiornik podciśnienia", "M8", "10 Nm", "", "tis", "11__engine_(m47t2)/65__supercharger_with_control/2_azd__turbocharger_and_control/"], ["Opaski węży powietrza doładowania", "", "6 Nm", "Wiersz TIS dla M47/M47TU", "x", "11__engine_(m47t2)/65__supercharger_with_control/3_azd__turbocharger_and_control/"], ["Nakrętki kolektora wydechowego", "M8", "20 Nm", "Nowe nakrętki. Wiersz TIS dla M47/M47TU", "x", "11__engine_(m47t2)/62__exhaust_manifold/1_azd__exhaust_manifold/"], ["Kolektor ssący do głowicy", "M6 / M7 / M8", "10 / 15 / 22 Nm", "", "tis", "11__engine_(m47t2)/61__intake_manifold/1_azd__intake_manifold/"], ["Układ wydechowy do turbo", "M8x40", "15 Nm", "", "tis", "18__exhaust_system_(m47t2)/0__exhaust_system_complete/2_azd__exhaust_pipe_with_catalytic_converter/"], ["Obejma katalizatora", "obejma", "54 Nm", "Auto bez DPF", "tis", "18__exhaust_system_(m47t2)/0__exhaust_system_complete/2_azd__exhaust_pipe_with_catalytic_converter/"]]], ["Paliwo i świece", [["Przewody wysokiego ciśnienia (wtryskiwacz, pompa, listwa)", "", "23 Nm", "", "tis", "13__fuel_system_(m47t2)/53__injection_nozzle_and_lines/2_azd__injectors_and_lines/"], ["Pokrywa filtra paliwa", "", "25 Nm", "", "tis", "13__fuel_system_(m47t2)/32__fuel_filter/1_azd__fuel_filter/"], ["Świece żarowe", "", "18 Nm", "", "ok", "12__engine_electrical_system_(m47t2)/23__preheater_plugs/2_azd__glow_plugs/"]]], ["Chłodzenie", [["Obudowa termostatu", "M6", "10 Nm", "", "tis", "11__engine_(m47t2)/53__thermostat_and_connections/1_azd__thermostat_and_connections/"], ["Odpowietrznik", "M8", "8 Nm", "", "tis", "11__engine_(m47t2)/53__thermostat_and_connections/1_azd__thermostat_and_connections/"], ["Chłodnica do nadwozia", "M6 / wkręt B6,3", "10 Nm / 9 Nm", "", "tis", "17__cooling_system_(m47t2)/11__engine_radiator_with_attachment/1_azd__radiator_and_mounting_parts/"], ["Korek spustowy chłodnicy", "", "2,5 Nm", "", "tis", "17__cooling_system_(m47t2)/11__engine_radiator_with_attachment/1_azd__radiator_and_mounting_parts/"], ["Zbiornik wyrównawczy do nadwozia", "", "9 Nm", "", "tis", "17__cooling_system_(m47t2)/11__engine_radiator_with_attachment/1_azd__radiator_and_mounting_parts/"]]], ["Poduszki silnika i skrzyni", [["Poduszka silnika do belki przedniej osi", "M8 10.9", "28 Nm", "", "tis", "22__engine_and_gearbox_suspension/11__engine_suspension/1_azd__engine_suspension/"], ["Poduszka silnika do wspornika silnika", "M10 10.9", "56 Nm", "", "tis", "22__engine_and_gearbox_suspension/11__engine_suspension/1_azd__engine_suspension/"], ["Poduszka skrzyni do skrzyni i belki", "M8", "19 Nm", "", "tis", "22__engine_and_gearbox_suspension/32__transmission_suspension_autom._transmis/1_azd__transmission_mounts/"], ["Belka skrzyni do nadwozia", "M8", "19 Nm", "", "tis", "22__engine_and_gearbox_suspension/32__transmission_suspension_autom._transmis/1_azd__transmission_mounts/"], ["Wspornik skrzyni do skrzyni", "M10x32,5", "48 Nm", "Tabela TIS rozjechana, sprawdzić", "x", "22__engine_and_gearbox_suspension/32__transmission_suspension_autom._transmis/1_azd__transmission_mounts/"]]], ["Skrzynia automatyczna i wał", [["Korek w misce skrzyni (GA6HP19Z)", "M18", "43 Nm", "TIS nie podaje, czy to korek spustowy czy wlewu", "x", "24__automatic_transmission_(aut)/11__transmission_case_oil_sump/1_azd__transmission_case_oil_sump/"], ["Konwerter do tarczy zabierakowej (GA6HP19Z)", "M10 (M8)", "45 Nm (M8: 26 Nm)", "Tabela TIS niejednoznaczna, sprawdzić gwint", "x", "24__automatic_transmission_(aut)/40__torque_converter/1_azd__torque_converter/"], ["Przegub elastyczny wału do kołnierza skrzyni", "M10 8.8 / M10 10.9", "48 Nm / 64 Nm", "Zależnie od klasy śruby", "tis", "26__propeller_shaft/11__propeller_shaft_assembly/1_azd__propeller_shaft_complete/"]]], ["Oś przednia", [["Belka osi do nośnika silnika", "M12", "108 Nm", "", "tis", "31__front_axle/10__front_axle_suspension/1_azd__front_axle_suspension/"], ["Rozpora wzmacniająca do belki i nadwozia", "M10", "56 Nm + 90°", "Nowe śruby i nakrętki", "tis", "31__front_axle/10__front_axle_suspension/1_azd__front_axle_suspension/"], ["Rozpora (wahacz skośny) do belki", "M12 8.8 / M12 10.9", "68 Nm + 90° / 100 Nm + 90°", "Nowa nakrętka, dokręcać w pozycji jazdy", "tis", "31__front_axle/12__struts_w.rubber_mounts/1_azd__control_arms_and_struts/"], ["Rozpora do zwrotnicy", "M14", "165 Nm", "Nowa nakrętka", "tis", "31__front_axle/12__struts_w.rubber_mounts/1_azd__control_arms_and_struts/"], ["Wahacz poprzeczny do belki", "M12 8.8", "68 Nm + 90°", "Nowa nakrętka, dokręcać w pozycji jazdy", "tis", "31__front_axle/12__struts_w.rubber_mounts/1_azd__control_arms_and_struts/"], ["Łożysko koła do zwrotnicy", "M12", "110 Nm", "Nowe śruby", "tis", "31__front_axle/21__wheel_bearings_and_stub_axle/1_azd__wheel_bearings_and_steering_knuckle/"], ["Amortyzator do górnego mocowania", "M12", "64 Nm", "Nowa nakrętka", "tis", "31__front_axle/31__spring_strut/1_azd__spring_struts/"], ["Zwrotnica do amortyzatora", "M12", "81 Nm", "Nowa nakrętka", "tis", "31__front_axle/31__spring_strut/1_azd__spring_struts/"], ["Łącznik stabilizatora", "M10", "58 Nm", "Nowa nakrętka", "tis", "31__front_axle/35__stabiliser_bar/1_azd__stabilizer_bar/"], ["Obejma stabilizatora do belki", "M8", "21 Nm", "Nowe nakrętki", "tis", "31__front_axle/35__stabiliser_bar/1_azd__stabilizer_bar/"]]], ["Układ kierowniczy", [["Przekładnia kierownicza do belki", "M10", "56 Nm + 90°", "Nowe śruby i nakrętki", "tis", "32__steering_and_wheel_alignment/13__steering_gear_with_servo_unit/1_azd__steering/"], ["Drążek do zębatki", "", "110 +10 Nm (ZF) / 100 +10 Nm (TRW)", "Zależnie od producenta przekładni", "tis", "32__steering_and_wheel_alignment/21__steering_arms_tie_rods_steer._damper/1_azd__steering_arms/"], ["Końcówka do drążka", "M10", "40 Nm", "Nowa śruba", "tis", "32__steering_and_wheel_alignment/21__steering_arms_tie_rods_steer._damper/1_azd__steering_arms/"], ["Końcówka drążka do zwrotnicy", "M14", "165 Nm", "Nowa nakrętka", "tis", "32__steering_and_wheel_alignment/21__steering_arms_tie_rods_steer._damper/1_azd__steering_arms/"]]], ["Oś tylna i dyferencjał", [["Wózek (belka tylna) do nadwozia", "M12", "100 Nm", "Według instrukcji naprawy", "tis", "33__rear_axle/33__axle_mounting/1_azd__rear_axle_suspension/"], ["Rozpora do nadwozia", "M10", "47 Nm + 90°", "Nowe śruby", "tis", "33__rear_axle/33__axle_mounting/1_azd__rear_axle_suspension/"], ["Wahacz wzdłużny do wózka i do zwrotnicy", "M12", "100 Nm", "Nowa nakrętka, w pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Wahacz do wózka", "M12", "100 Nm", "Nowa nakrętka, w pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Wahacz do zwrotnicy", "M12", "100 Nm + 90°", "Nowa śruba, w pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Drążek reakcyjny do zwrotnicy", "M12", "100 Nm + 90°", "Nowa śruba, w pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Drążek zbieżności do wózka i do zwrotnicy", "M12", "100 Nm", "W pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Wahacz pochylenia do wózka i do zwrotnicy", "M14", "165 Nm", "Nowa nakrętka, w pozycji jazdy", "tis", "33__rear_axle/32__control_arms_and_struts/1_azd__control_arms_and_struts/"], ["Amortyzator: do łożyska / do poduszki / poduszka do wahacza", "M10", "27 / 38 / 60 Nm", "Nowa nakrętka i śruby", "tis", "33__rear_axle/52__shock_absorber/1_azd__shock_absorbers/"], ["Stabilizator: obejma / łącznik do stabilizatora / łącznik do zwrotnicy", "M8 / M10 / M8", "21 / 58 / 21 Nm", "", "tis", "33__rear_axle/55__stabiliser_bar/1_azd__stabilizer_bar/"], ["Dyferencjał do wózka", "M12 przód / M14 tył", "100 Nm / 165 Nm", "Tył: nowa nakrętka", "tis", "33__rear_axle/17__final_drive_mounting/1_azd__rear_axle_differential_mountings/"], ["Korek wlewu oleju w dyferencjale", "M22", "60 Nm", "Nowy korek z oringiem", "tis", "33__rear_axle/11__final_drive_with_cover/1_azd__rear_differential_case_with_cover/"], ["Półoś do kołnierza dyferencjału", "M10 / M8", "70 Nm / 52 Nm", "Nowe śruby", "tis", "33__rear_axle/21__output_shafts/1_azd__output_shaft/"], ["Nakrętka piasty na półosi", "M27 / M24", "420 Nm / 250 Nm", "Nowa nakrętka, lekko naoliwić powierzchnię. Sprawdzić gwint", "tis", "33__rear_axle/41__wheel_bearings/1_azd__wheel_bearings/"]]], ["Hamulce", [["Jarzmo zacisku przód do zwrotnicy", "M12x1,5", "110 Nm", "", "ok", "34__brakes/11__front_brakes/1_azd__front_brake/"], ["Śruba prowadząca zacisku (imbus 7)", "", "30 Nm", "Przód; tył w TIS zapisany niejasno („30-5 Nm”)", "ok", "34__brakes/11__front_brakes/1_azd__front_brake/"], ["Śruba prowadząca zacisku (sześciokątna 13)", "", "35 Nm", "Nowe śruby", "tis", "34__brakes/11__front_brakes/1_azd__front_brake/"], ["Śruba tarczy do piasty (przód i tył)", "", "16 Nm", "", "ok", "34__brakes/11__front_brakes/1_azd__front_brake/"], ["Zacisk tył do zwrotnicy", "", "65 Nm", "", "ok", "34__brakes/21__rear_brakes/1_azd__rear_brake/"], ["Osłona tarczy", "M6 / M8", "12 Nm / 15 Nm", "", "tis", "34__brakes/21__rear_brakes/1_azd__rear_brake/"], ["Odpowietrznik zacisku", "klucz 9 / klucz 11", "7–11 Nm / 12–18 Nm", "", "tis", "34__brakes/0__brake_testing_and_bleeding/1_azd__testing_and_bleeding_brakes/"]]], ["Koła", [["Śruby kół", "M12x1,5", "120 Nm", "Po montażu sprawdzić ponownie wszystkie śruby", "ok", "36__wheels_with_tyres/10__wheels/1_azd__wheels/"]]]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zl=n=>Math.round(n).toLocaleString("pl-PL")+" zł";
+const num=v=>{const n=parseFloat(String(v??"").replace(",",".").replace(/\s/g,""));return isFinite(n)?n:0};
+let role=null,PIN="",cfg={},parts=new Map(),priv=new Map(),filter="todo",zone="",open=new Set(),pend=false,pin="",timer=null;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hide"),2600)}
+function store(get,val){try{if(get)return sessionStorage.getItem("e90pin")||localStorage.getItem("e90pin");if(val===null){sessionStorage.removeItem("e90pin");localStorage.removeItem("e90pin")}else{sessionStorage.setItem("e90pin",val);if($("#remember").checked)localStorage.setItem("e90pin",val)}}catch(e){}return null}
+
+/* ---------- PIN ---------- */
+function dots(){document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<pin.length))}
+const msg=t=>{$("#lkMsg").textContent=t};
+async function login(p,quiet){
+  if(!quiet)msg("Sprawdzam…");
+  try{const d=await rpc("bmw_get",{p_pin:p});
+    if(!d||!d.role){if(!quiet){msg("Zły PIN");const b=$("#lkBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}else store(false,null);return}
+    PIN=p;store(false,p);apply(d);enter(d.role)}
+  catch(e){msg(e.message||"Brak połączenia z bazą")}
+}
+function key(k){if(k==="c")pin="";else if(k==="b")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length===4){const p=pin;pin="";dots();login(p)}}
+$("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)key(b.dataset.k||b.textContent)});
+document.addEventListener("keydown",e=>{if(!$("#lock").classList.contains("hide")){if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("b")}});
+function apply(d){cfg=d.cfg||{};parts=new Map(Object.entries(d.parts||{}));priv=new Map(Object.entries(d.priv||{}));
+  $("#km").textContent=cfg.km?Number(cfg.km).toLocaleString("pl-PL")+" km"+(cfg.kmAt?" (wpisany "+cfg.kmAt+")":""):"–"}
+async function load(){if(!PIN)return;try{const d=await rpc("bmw_get",{p_pin:PIN});if(!d?.role){logout();return}apply(d);render()}catch(e){}}
+function enter(r){
+  role=r;$("#lock").classList.add("hide");$("#app").classList.remove("hide");
+  $("#roleTag").textContent=r==="owner"?"Właściciel":"Mechanik";
+  const own=r==="owner";$("#setBtn").classList.toggle("hide",!own);$("#kmF").classList.toggle("hide",!own);
+  for(const sel of [".stage","#zl",".leg","#meter","#q","#fc",".chip[data-f=due]",".chip[data-f=all]"])$(sel).classList.toggle("hide",!own);
+  $(".chip[data-f=done]").textContent=own?"Historia (zrobione)":"Zrobione i sprawdzone";$("#addBtn").textContent=own?"+ Dodaj pozycję":"+ Zgłoś potrzebną część";
+  $("#note").textContent=r==="owner"?"Kliknij pozycję, żeby zobaczyć szczegóły, ceny, historię i interwał wymiany. Własne rzeczy do wymiany lub serwisu dodasz przyciskiem „Dodaj pozycję”.":"Przy każdej pozycji kliknij status. „Zrobione” zapisuje dzisiejszą datę i aktualny przebieg. Brakującą część zgłoś przyciskiem na górze.";
+  clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==="visible")load()},30000);
+  render();
+}
+function logout(){role=null;PIN="";store(false,null);clearInterval(timer);priv=new Map();open.clear();$("#app").classList.add("hide");$("#lock").classList.remove("hide");msg("Wpisz swój PIN.")}
+$("#outBtn").addEventListener("click",logout);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
+
+/* ---------- terminy i auto ---------- */
+function pDate(s){s=String(s||"").trim();let m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);m=s.match(/(\d{1,2})[.\/](\d{4})/);if(m)return new Date(+m[2],m[1]-1,1);m=s.match(/\b(19|20)\d{2}\b/);if(m)return new Date(+m[0],6,1);return null}
+function due(p){
+  if(p.status!=="Zrobione")return null;const ik=num(p.intKm),im=num(p.intMon),cur=num(cfg.km);let st=null,why=[];
+  if(ik&&num(p.km)&&cur){const left=num(p.km)+ik-cur;if(left<=0){st="due";why.push("po terminie o "+Math.round(-left).toLocaleString("pl-PL")+" km")}else if(left<=2000){st=st||"soon";why.push("za "+Math.round(left).toLocaleString("pl-PL")+" km")}else why.push("następna przy "+(num(p.km)+ik).toLocaleString("pl-PL")+" km")}
+  const d=pDate(p.when);if(im&&d){const n=new Date(d);n.setMonth(n.getMonth()+im);const days=Math.round((n-new Date())/864e5);if(days<=0){st="due";why.push("termin minął "+n.toLocaleDateString("pl-PL"))}else{if(days<=30&&st!=="due")st="soon";why.push("termin "+n.toLocaleDateString("pl-PL"))}}
+  return why.length?{st,why:why.join(", ")}:null}
+function zoneOf(p){return p.zone||CAT2Z[p.cat]||(p.cat==="Zawieszenie"?(/ty[łl]|p[oó][łl]o[śs]|w[oó]zek/i.test(p.name)?"ra":"fa"):p.cat==="Nadwozie"?(/szyb/i.test(p.name)?"glass":/ty[łl]/i.test(p.name)?"rear":"front"):"engine")}
+function zoneState(z){let s="";for(const p of parts.values()){if(zoneOf(p)!==z)continue;if(due(p)?.st==="due")return "due";if(!isDone(p))s="open"}return s}
+function paintCar(){
+  const col={due:"#e2452a",open:"#e8962e","":"#8b939b"};
+  $("#mks").innerHTML=MK.map(([z,x,y])=>{const s=zoneState(z),dim=zone&&zone!==z;return `<g class="mk ${s}" data-z="${z}" tabindex="0" role="button" aria-label="${esc(ZONES[z])}" opacity="${dim?.35:1}"><circle class="ring" cx="${x}" cy="${y}" r="15"/><circle class="dot" cx="${x}" cy="${y}" r="13" fill="${col[s]}" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="4" fill="#fff"/></g>`}).join("");
+  $("#zl").innerHTML=Object.entries(ZONES).map(([k,v])=>`<button class="zb ${zoneState(k)}" data-z="${k}" aria-pressed="${zone===k}"><i></i>${esc(v)}</button>`).join("");
+}
+function setZone(z){zone=zone===z?"":z;if(zone){filter="all";syncChips()}showView("list");render();if(zone)$("#vList").scrollIntoView({behavior:"smooth"})}
+$("#mks").addEventListener("click",e=>{const m=e.target.closest(".mk");if(m)setZone(m.dataset.z)});
+$("#mks").addEventListener("keydown",e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setZone(m.dataset.z)}});
+$("#zl").addEventListener("click",e=>{const b=e.target.closest(".zb");if(b)setZone(b.dataset.z)});
+
+/* ---------- lista ---------- */
+const isDone=p=>p.status==="Zrobione"||p.status==="Sprawdzone";
+function vis(){
+  const q=$("#q").value.trim().toLowerCase(),c=$("#fc").value;
+  return [...parts.entries()].filter(([id,p])=>{
+    if(filter==="todo"&&isDone(p)&&!(role==="mech"&&q))return false;if(filter==="done"&&!isDone(p))return false;if(filter==="due"&&!due(p)?.st)return false;
+    if(zone&&zoneOf(p)!==zone)return false;if(c&&p.cat!==c)return false;
+    if(q){const t=[p.name,p.partNo,p.note,p.mechNote,role==="owner"?(priv.get(id)||{}).ownerNote:""].join(" ").toLowerCase();if(!t.includes(q))return false}
+    return true}).sort((a,b)=>(a[1].order??999)-(b[1].order??999));
+}
+function meter(){
+  const all=[...parts.entries()],done=all.filter(([,p])=>isDone(p)).length,ndue=all.filter(([,p])=>due(p)?.st==="due").length;
+  $("#barI").style.width=(all.length?Math.round(done/all.length*100):0)+"%";$("#barL").textContent=`Zrobione ${done} z ${all.length} pozycji · po terminie: ${ndue}`;
+  if(role!=="owner"){$("#meter").innerHTML=`<div><b>${all.length-done}</b><span>pozycji do zrobienia</span></div><div><b>${all.filter(([,p])=>p.by==="mech").length}</b><span>dodane przez mechanika</span></div>`;return}
+  let mn=0,mx=0,sp=0,lab=0,left=0;
+  for(const [id,p] of all){const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice),a=num(v.estMin),b=num(v.estMax)||a;sp+=real;lab+=num(v.labor);mn+=a;mx+=b;if(!real&&!isDone(p))left+=(a+b)/2}
+  $("#meter").innerHTML=`<div><b>${Math.round(mn).toLocaleString("pl-PL")}–${zl(mx)}</b><span>szacunek części</span></div><div><b>${zl(sp)}</b><span>wydane na części</span></div><div><b>${zl(lab)}</b><span>robocizna</span></div><div><b>${zl(sp+lab)}</b><span>razem wydane</span></div><div><b>≈ ${zl(left)}</b><span>zostało wg szacunku</span></div>`;
+}
+const stPill=s=>`<span class="st" style="background:${STAT[s]||"#ddd"}">${esc(s||"–")}</span>`;
+function rowPrice(id,p){if(role!=="owner")return "";const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice);if(real)return `<span class="pr">${zl(real+num(v.labor))}</span>`;if(num(v.estMin))return `<span class="pr est">≈ ${esc(v.estMin)}${v.estMax?"–"+esc(v.estMax):""} zł</span>`;return ""}
+const opts=(list,cur)=>list.map(s=>`<option${s===cur?" selected":""}>${esc(s)}</option>`).join("");
+const zopts=cur=>Object.entries(ZONES).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${esc(v)}</option>`).join("");
+function detail(id,p){
+  const v=priv.get(id)||{},own=role==="owner",d=due(p);
+  return `<div class="det" data-id="${esc(id)}">
+  <div class="grid">
+    ${own?`<label>Nazwa<input data-f="name" value="${esc(p.name)}"></label><label>Kategoria<select data-f="cat">${opts(CATS,p.cat)}</select></label>`:""}
+    <label>Status<select data-f="status">${opts(STATS,p.status)}</select></label>
+    <label>Numer części<input data-f="partNo" value="${esc(p.partNo)}"></label>
+    <label>Przebieg przy wymianie (km)<input data-f="km" inputmode="numeric" value="${esc(p.km)}"></label>
+    <label>Kiedy (np. 2026-12-20 albo „ok. 2024”)<input data-f="when" value="${esc(p.when)}"></label>
+    <label>Kto zrobił<input data-f="doneBy" value="${esc(p.doneBy)}"></label>
+    <label>Cena, jeśli kupił mechanik (zł)<input data-f="mechPrice" inputmode="decimal" value="${esc(p.mechPrice)}"></label>
+  </div>
+  <div class="box"><h3>Interwał wymiany</h3><div class="grid">
+    <label>Co ile km<input data-f="intKm" inputmode="numeric" value="${esc(p.intKm)}"></label>
+    <label>Co ile miesięcy<input data-f="intMon" inputmode="numeric" value="${esc(p.intMon)}"></label>
+    <label>Miejsce na aucie<select data-f="zone">${zopts(zoneOf(p))}</select></label></div>
+    <p class="est">${d?esc(d.why):"Przypomnienie liczy się od przebiegu i daty ostatniej wymiany, gdy status to „Zrobione”."}${p.intSrc?" · "+esc(p.intSrc):""}</p></div>
+  <label>Uwagi do pracy (widzi mechanik)<textarea data-f="note">${esc(p.note)}</textarea></label>
+  <label>Notatka mechanika<textarea data-f="mechNote">${esc(p.mechNote)}</textarea></label>
+  ${own?`<div class="box"><h3>Ceny i kosztorys (tylko Ty)</h3><div class="grid">
+    <label>Szacunek od (zł)<input data-v="estMin" inputmode="decimal" value="${esc(v.estMin)}"></label>
+    <label>Szacunek do (zł)<input data-v="estMax" inputmode="decimal" value="${esc(v.estMax)}"></label>
+    <label>Cena części zapłacona (zł)<input data-v="price" inputmode="decimal" value="${esc(v.price)}"></label>
+    <label>Robocizna (zł)<input data-v="labor" inputmode="decimal" value="${esc(v.labor)}"></label>
+    <label>Sklep / gdzie kupione<input data-v="shop" value="${esc(v.shop)}"></label></div>
+    <p class="est">${v.estSrc?"Skąd szacunek: "+esc(v.estSrc):""}</p>
+    <label>Notatka prywatna<textarea data-v="ownerNote">${esc(v.ownerNote)}</textarea></label></div>`:""}
+  <p class="est">${p.by==="mech"?"Dodał mechanik. ":""}${p.upd?"Ostatnia zmiana: "+esc(p.upd):""}</p>
+  <div class="acts"><button class="btn pri" data-a="save">Zapisz</button>${own?`<button class="btn del" data-a="del">Usuń</button>`:""}<span class="ok" role="status"></span></div></div>`;
+}
+function render(){
+  if(!role)return;meter();paintCar();
+  const a=document.activeElement;if(a&&$("#list").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;return}
+  pend=false;const items=vis();
+  if(role==="mech"){$("#list").innerHTML=items.length?items.map(([id,p])=>`<div class="it"><div class="row" style="cursor:default"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}</span><span class="rt">${stPill(p.status)}</span></div>${p.note?`<div class="minfo">${esc(p.note)}</div>`:""}<div class="mbtns">${MSTAT.map(([st,c])=>`<button class="mb" style="--c:${c}" data-ms="${esc(st)}" data-id="${esc(id)}" aria-pressed="${p.status===st}">${esc(st)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">${filter==="todo"?"Wszystko zrobione.":"Jeszcze nic nie oznaczono."}</div>`;return}
+  let h=zone?`<p class="note">Strefa: <b>${esc(ZONES[zone])}</b> · <button class="btn" id="zx">Pokaż wszystkie strefy</button></p>`:"";
+  if(!parts.size){$("#list").innerHTML=`<div class="empty">Lista jest pusta.</div>`;return}
+  if(!items.length){$("#list").innerHTML=h+`<div class="empty">Brak pozycji dla tego filtra.</div>`;return}
+  for(const c of CATS){const arr=items.filter(([,p])=>(CATS.includes(p.cat)?p.cat:"Inne")===c);if(!arr.length)continue;
+    h+=`<div class="cat">${esc(c)}<small>${arr.length} poz.</small></div>`;
+    for(const [id,p] of arr){const o=open.has(id),d=due(p);
+      h+=`<div class="it${d?.st==="due"?" due":""}"><button class="row" data-t="${esc(id)}" aria-expanded="${o}"><span><span class="nm">${esc(p.name)}</span>${p.partNo?`<span class="pn">${esc(p.partNo)}</span>`:""}${p.km||p.when?`<span class="pn">Wymienione: ${p.km?esc(num(p.km).toLocaleString("pl-PL"))+" km":""}${p.km&&p.when?" · ":""}${esc(p.when||"")}</span>`:""}${d?.st==="due"?`<span class="dueT">Do wymiany: ${esc(d.why)}</span>`:d?.st==="soon"?`<span class="soonT">Wkrótce: ${esc(d.why)}</span>`:""}</span><span class="rt">${p.by==="mech"?`<span class="mech">mechanik</span>`:""}${rowPrice(id,p)}${stPill(p.status)}</span></button>${o?detail(id,p):""}</div>`}}
+  $("#list").innerHTML=h;
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pend)render()},0));
+$("#q").addEventListener("input",render);$("#fc").addEventListener("change",render);
+$("#fc").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+function syncChips(){document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filter))}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;syncChips();render()});
+$("#list").addEventListener("click",async e=>{
+  if(e.target.id==="zx"){zone="";render();return}
+  const mb=e.target.closest(".mb");if(mb){const id=mb.dataset.id,st=mb.dataset.ms,p=parts.get(id)||{},d={status:st,upd:new Date().toLocaleString("pl-PL")+" (mechanik)"};
+    if(st==="Zrobione"||st==="Sprawdzone"){const t=new Date();d.when=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;d.doneBy="mechanik";if(st==="Zrobione"&&!p.km&&cfg.km)d.km=String(cfg.km)}
+    mb.disabled=true;try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:d});parts.set(id,{...p,...d});render();toast(st);load()}catch(err){toast("Nie zapisano: "+err.message);mb.disabled=false}return}
+  const t=e.target.closest(".row");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);pend=false;render();return}
+  const b=e.target.closest("[data-a]");if(!b)return;const box=b.closest(".det"),id=box.dataset.id,ok=box.querySelector(".ok");
+  if(b.dataset.a==="del"){if(b.dataset.sure){try{await rpc("bmw_delete",{p_pin:PIN,p_id:id});open.delete(id);await load()}catch(err){toast(err.message)}return}b.dataset.sure=1;b.textContent="Na pewno usunąć?";return}
+  const pd={};box.querySelectorAll("[data-f]").forEach(i=>pd[i.dataset.f]=i.value.trim());
+  pd.upd=new Date().toLocaleString("pl-PL")+(role==="mech"?" (mechanik)":"");
+  b.disabled=true;ok.textContent="Zapisuję…";
+  try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:pd});
+    if(role==="owner"){const v={...(priv.get(id)||{})};box.querySelectorAll("[data-v]").forEach(i=>v[i.dataset.v]=i.value.trim());await rpc("bmw_save_priv",{p_pin:PIN,p_id:id,p_data:v})}
+    ok.textContent="Zapisane";b.disabled=false;document.activeElement?.blur?.();await load();toast("Zapisane")}
+  catch(err){ok.textContent="Nie udało się zapisać: "+err.message;b.disabled=false}});
+
+/* ---------- dodawanie ---------- */
+$("#addBtn").addEventListener("click",()=>{
+  const own=role==="owner";
+  if(!own){$("#newBox").innerHTML=`<div class="it"><div class="det"><h3 style="margin:0;font-size:22px">Potrzebna część</h3><label>Co trzeba kupić albo zrobić<input id="nN"></label><label>Numer części (jeśli znasz)<input id="nP"></label><label>Uwagi<textarea id="nT"></textarea></label><div class="acts"><button class="btn pri" id="nSave">Zgłoś</button><button class="btn" id="nX">Anuluj</button><span class="ok" id="nOk" role="status"></span></div></div></div>`;
+    $("#nN").focus();$("#nX").onclick=()=>$("#newBox").innerHTML="";
+    $("#nSave").onclick=async()=>{const name=$("#nN").value.trim();if(!name){$("#nOk").textContent="Wpisz, czego potrzeba";return}
+      const id="u"+Date.now().toString(36),max=Math.max(0,...[...parts.values()].map(p=>p.order||0));
+      try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:{name,cat:"Inne",status:"Części do zamówienia",partNo:$("#nP").value.trim(),note:$("#nT").value.trim(),order:max+1,upd:new Date().toLocaleString("pl-PL")+" (mechanik)"}});$("#newBox").innerHTML="";filter="todo";syncChips();await load();toast("Zgłoszone")}catch(e){$("#nOk").textContent="Nie zapisano: "+e.message}};return}
+  $("#newBox").innerHTML=`<div class="it"><div class="det"><h3 style="margin:0;font-size:22px">Nowa pozycja</h3><div class="grid">
+  <label>Nazwa części / pracy<input id="nN"></label><label>Kategoria<select id="nC">${opts(CATS,"Silnik")}</select></label>
+  <label>Miejsce na aucie<select id="nZ">${zopts(zone||"engine")}</select></label>
+  <label>Status<select id="nS">${opts(STATS,own?"Do zamówienia":"Kupił mechanik")}</select></label><label>Numer części<input id="nP"></label>
+  <label>${own?"Szacunek (zł)":"Cena, jeśli kupiłeś (zł)"}<input id="nM" inputmode="decimal"></label>
+  <label>Interwał: co ile km<input id="nK" inputmode="numeric"></label><label>Interwał: co ile miesięcy<input id="nI" inputmode="numeric"></label></div>
+  <label>Uwagi<textarea id="nT"></textarea></label>
+  <div class="acts"><button class="btn pri" id="nSave">Dodaj</button><button class="btn" id="nX">Anuluj</button><span class="ok" id="nOk" role="status"></span></div></div></div>`;
+  $("#nN").focus();$("#nX").onclick=()=>$("#newBox").innerHTML="";
+  $("#nSave").onclick=async()=>{
+    const name=$("#nN").value.trim();if(!name){$("#nOk").textContent="Wpisz nazwę";return}
+    const id="u"+Date.now().toString(36),max=Math.max(0,...[...parts.values()].map(p=>p.order||0));
+    const d={cat:$("#nC").value,zone:$("#nZ").value,name,status:$("#nS").value,partNo:$("#nP").value.trim(),note:$("#nT").value.trim(),intKm:$("#nK").value.trim(),intMon:$("#nI").value.trim(),by:own?"owner":"mech",order:max+1,upd:new Date().toLocaleString("pl-PL")};
+    if(!own)d.mechPrice=$("#nM").value.trim();$("#nOk").textContent="Zapisuję…";
+    try{await rpc("bmw_save_part",{p_pin:PIN,p_id:id,p_data:d});if(own&&$("#nM").value.trim())await rpc("bmw_save_priv",{p_pin:PIN,p_id:id,p_data:{estMin:$("#nM").value.trim()}});
+      $("#newBox").innerHTML="";open.add(id);filter="all";syncChips();await load();toast("Dodane")}
+    catch(e){$("#nOk").textContent="Nie udało się zapisać: "+e.message}};
+});
+
+/* ---------- przebieg i ustawienia ---------- */
+$("#kmF").addEventListener("submit",async e=>{e.preventDefault();const v=$("#kmIn").value.replace(/\s/g,"");if(!/^\d{3,7}$/.test(v)){$("#kmMsg").textContent="Wpisz same cyfry, np. 501200.";return}
+  try{await rpc("bmw_set_km",{p_pin:PIN,p_km:v});$("#kmIn").value="";$("#kmMsg").textContent="Zapisane.";await load()}catch(err){$("#kmMsg").textContent="Nie udało się zapisać: "+err.message}});
+$("#setBtn").addEventListener("click",()=>{$("#sPo").value="";$("#sPm").value="";$("#sMsg").textContent="Puste pole = bez zmian.";$("#setDlg").classList.remove("hide");$("#sPo").focus()});
+$("#sClose").addEventListener("click",()=>$("#setDlg").classList.add("hide"));
+$("#sSave").addEventListener("click",async()=>{const po=$("#sPo").value.trim(),pm=$("#sPm").value.trim();
+  if((po&&!/^\d{4}$/.test(po))||(pm&&!/^\d{4}$/.test(pm))){$("#sMsg").textContent="PIN musi mieć 4 cyfry.";return}
+  if(!po&&!pm){$("#sMsg").textContent="Nic do zmiany.";return}
+  try{await rpc("bmw_set_pins",{p_pin:PIN,p_owner:po||null,p_mech:pm||null});if(po){PIN=po;store(false,po)}$("#sMsg").textContent="Zapisane."}catch(e){$("#sMsg").textContent="Nie udało się zapisać: "+e.message}});
+
+/* ---------- zakładki, katalog, momenty ---------- */
+function showView(v){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));$("#vList").classList.toggle("hide",v!=="list");$("#vCat").classList.toggle("hide",v!=="cat");$("#vNm").classList.toggle("hide",v!=="nm")}
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)showView(t.dataset.v)});
+function linksRender(){const q=$("#gq").value.trim().toLowerCase();const L=LINKS.filter(x=>!q||x[2].toLowerCase().includes(q)||x[1].includes(q));$("#links").innerHTML=L.map(([k,id,t])=>{const u=k==="g"?`${RO}partgrp?id=${VID}&mg=${id}`:`${RO}showparts?id=${VID}&diagId=${id}`;return `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${k==="g"?"grupa "+esc(id):"schemat "+esc(id)} · RealOEM</span></a>`}).join("")||`<div class="empty">Brak schematu o tej nazwie. Otwórz „Silnik: wszystkie schematy” albo grupę.</div>`}linksRender();
+const VL={ok:`<span class="vok">Potwierdzone 2 źródłami</span>`,tis:`<span class="vtis">BMW TIS</span>`,x:`<span class="vone">TIS, sprawdź</span>`};
+function nmRender(){const q=$("#nq").value.trim().toLowerCase();$("#nmT").innerHTML=NMG.map(([g,rows])=>{const r=rows.filter(x=>!q||(g+" "+x.join(" ")).toLowerCase().includes(q));if(!r.length)return "";return `<details class="nmg"${q?" open":""}><summary>${esc(g)}<small>${r.length} poz.</small></summary><table class="stack"><thead><tr><th>Połączenie</th><th>Gwint</th><th>Moment</th><th>Uwagi</th><th>Źródło</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="nm2">${esc(x[2])}</td><td>${esc(x[3])}</td><td>${VL[x[4]]} · <a href="${esc(TIS+x[5])}" target="_blank" rel="noopener">strona TIS</a></td></tr>`).join("")}</tbody></table></details>`}).join("")||`<div class="empty">Nic nie znaleziono.</div>`;labels()}
+function labels(){for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}
+$("#nq").addEventListener("input",nmRender);nmRender();
+
+/* ---------- wyszukiwarka ---------- */
+function countNm(q){return NMG.reduce((a,[g,r])=>a+r.filter(x=>(g+" "+x.join(" ")).toLowerCase().includes(q)).length,0)}
+function gsearch(){const q=$("#gq").value.trim();$("#q").value=q;$("#nq").value=q;if(q&&role==="owner"&&filter==="todo"){filter="all";syncChips()}
+  const ql=q.toLowerCase(),o=$("#gs").options;
+  if(q){const np=[...parts.values()].filter(p=>[p.name,p.partNo,p.note].join(" ").toLowerCase().includes(ql)).length,nl=LINKS.filter(x=>x[2].toLowerCase().includes(ql)).length;o[0].text=`Części i prace (${np})`;o[1].text=`Schematy i katalog (${nl})`;o[2].text=`Momenty dokręcania (${countNm(ql)})`}
+  else{o[0].text="Części i prace";o[1].text="Schematy i katalog";o[2].text="Momenty dokręcania"}
+  render();linksRender();nmRender()}
+$("#gq").addEventListener("input",gsearch);
+$("#gs").addEventListener("change",()=>showView($("#gs").value));
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)$("#gs").value=t.dataset.v});
+
+/* ---------- start ---------- */
+const saved=store(true);if(saved)login(saved,true);else msg("Wpisz swój PIN.");
+}
+</script>
+</body>
+</html>
