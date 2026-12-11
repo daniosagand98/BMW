@@ -253,7 +253,7 @@ footer{padding:18px max(4vw,16px) 30px;color:var(--mut);font-size:13px;border-to
 </div>
 <div id="toast" class="hide" role="status"></div>
 
-<footer><div class="wrap">Karta remontu v2.5 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
+<footer><div class="wrap">Karta remontu v2.6 · 11.12.2026 · DWSystem.eu/BMW · PIN sprawdza baza, nie strona. Ceny, kosztorys i notatki właściciela baza wydaje tylko po PIN-ie właściciela. Ceny szacunkowe to orientacyjne widełki z polskich sklepów (12.2026) albo szacunek. Interwały wymian to propozycje do zmiany w każdej pozycji.</div></footer>
 </div>
 
 <script>
@@ -351,7 +351,7 @@ function vis(){
 }
 function meter(){
   const all=[...parts.entries()],done=all.filter(([,p])=>isDone(p)).length,ndue=all.filter(([,p])=>due(p)?.st==="due").length;
-  $("#barI").style.width=(all.length?Math.round(done/all.length*100):0)+"%";$("#barL").textContent=`Zrobione ${done} z ${all.length} pozycji · po terminie: ${ndue}`;
+  $("#barI").style.width=(all.length?Math.round(done/all.length*100):0)+"%";$("#barL").textContent=`Zrobione ${done} z ${all.length} pozycji`+(role==="owner"?` · po terminie: ${ndue}`:"");
   if(role!=="owner"){$("#meter").innerHTML=`<div><b>${all.length-done}</b><span>pozycji do zrobienia</span></div><div><b>${all.filter(([,p])=>p.by==="mech").length}</b><span>dodane przez mechanika</span></div>`;return}
   let mn=0,mx=0,sp=0,lab=0,left=0;
   for(const [id,p] of all){const v=priv.get(id)||{},real=num(v.price)||num(p.mechPrice),a=num(v.estMin),b=num(v.estMax)||a;sp+=real;lab+=num(v.labor);mn+=a;mx+=b;if(!real&&!isDone(p))left+=(a+b)/2}
